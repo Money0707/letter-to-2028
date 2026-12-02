@@ -1,0 +1,1164 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>寄给2028的我</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=ZCOOL+KuaiLe&family=Noto+Sans+SC:wght@400;500;700&family=Caveat:wght@500;700&display=swap">
+<style>
+html, body { margin: 0; }
+html { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+[hidden] { display: none !important; }
+img { max-width: 100%; }
+/* Layout: a desk scene — the red postbox on the left, a sticky note being written on the right; sealed letters pile up below. */
+:root {
+  --bg: #e6ecef;
+  --bg-2: #d7e0e5;
+  --surface: #f6f8f9;
+  --ink: #1f2a33;
+  --ink-soft: #5a6873;
+  --line: #c3cdd4;
+  --post: #d8392b;
+  --post-deep: #a82519;
+  --post-ink: #fff4e8;
+  --brass: #c9a24a;
+  --focus: #2b6cb0;
+  --paper-ink: #2a2520;
+  --p-lemon: #ffe98a;
+  --p-mint: #bdeccb;
+  --p-peach: #ffc9b9;
+  --p-sky: #bfe1fb;
+  --p-lilac: #dccfff;
+  --p-grid: #fdfdfb;
+  --f-hand: "Patrick Hand", "ZCOOL KuaiLe", "PingFang SC", "Microsoft YaHei", cursive;
+  --f-body: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --f-latin: "Caveat", "ZCOOL KuaiLe", cursive;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #171d22; --bg-2: #1f272d; --surface: #232c33; --ink: #e8edf0; --ink-soft: #9fadb7;
+    --line: #34414b; --post: #e0473a; --post-deep: #9e2418; --brass: #d6b25e; --focus: #7fb2ef;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #171d22; --bg-2: #1f272d; --surface: #232c33; --ink: #e8edf0; --ink-soft: #9fadb7;
+  --line: #34414b; --post: #e0473a; --post-deep: #9e2418; --brass: #d6b25e; --focus: #7fb2ef;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  background-image: radial-gradient(var(--line) 1px, transparent 1px);
+  background-size: 22px 22px;
+  color: var(--ink);
+  font-family: var(--f-body);
+  font-size: 15px;
+  line-height: 1.6;
+}
+.wrap {
+  max-width: 1080px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 32px 64px;
+}
+header { display: grid; gap: 6px; margin-bottom: 28px; }
+.eyebrow { font-family: var(--f-latin); font-size: 1.35rem; color: var(--post); line-height: 1; }
+h1 { font-family: var(--f-hand); font-weight: 400; font-size: clamp(2rem, 6vw, 3.2rem); line-height: 1.15; margin: 0; text-wrap: balance; }
+.lede { margin: 0; color: var(--ink-soft); max-width: 60ch; }
+
+.desk { display: grid; grid-template-columns: minmax(220px, 300px) minmax(0, 1fr); gap: 40px; align-items: start; }
+@media (max-width: 760px) { .desk { grid-template-columns: 1fr; gap: 24px; } .box-col { order: 2; } }
+
+/* ---------- postbox ---------- */
+.box-col { display: grid; justify-items: center; gap: 14px; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 16px); }
+@media (max-width: 760px) { .box-col { position: static; } }
+.postbox { width: 100%; max-width: 240px; height: auto; }
+.postbox.thunk { animation: thunk .5s ease; }
+@keyframes thunk { 0%,100% { transform: none; } 30% { transform: translateY(3px) rotate(-1deg); } 60% { transform: translateY(-1px) rotate(.8deg); } }
+.count { font-family: var(--f-hand); font-size: 1.15rem; text-align: center; }
+.count b { color: var(--post); font-weight: 400; font-size: 1.6rem; font-variant-numeric: tabular-nums; }
+.count small { display: block; font-family: var(--f-body); font-size: .8rem; color: var(--ink-soft); }
+
+/* ---------- writing ---------- */
+.writer { display: grid; gap: 18px; min-width: 0; }
+.step-label { font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); font-weight: 700; margin: 0 0 8px; }
+.papers { display: flex; flex-wrap: wrap; gap: 10px; }
+.paper-opt { position: relative; }
+.paper-opt input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.paper-opt span {
+  display: grid; place-items: end center; width: 64px; height: 64px; padding-bottom: 4px;
+  font-size: .72rem; color: var(--paper-ink); border-radius: 2px;
+  box-shadow: 0 1px 0 rgba(0,0,0,.08), 0 4px 10px rgba(0,0,0,.12);
+  transform: rotate(var(--r, -2deg)); transition: transform .15s ease, outline-color .15s;
+  outline: 3px solid transparent; outline-offset: 3px;
+}
+.paper-opt input:checked + span { transform: rotate(0) translateY(-4px); outline-color: var(--ink); }
+.paper-opt input:focus-visible + span { outline-color: var(--focus); }
+
+.sticky {
+  --paper: var(--p-lemon);
+  position: relative; background: var(--paper); color: var(--paper-ink);
+  padding: 34px clamp(18px, 4vw, 36px) 28px; border-radius: 2px;
+  box-shadow: 0 2px 0 rgba(0,0,0,.06), 0 18px 30px -12px rgba(0,0,0,.35);
+  transform: rotate(-.6deg);
+  background-image: linear-gradient(transparent 31px, rgba(42,37,32,.10) 32px);
+  background-size: 100% 32px; background-position: 0 6px;
+  display: grid; gap: 18px; min-width: 0;
+}
+.sticky::before { /* tape */
+  content: ""; position: absolute; top: -12px; left: 50%; width: 110px; height: 26px; transform: translateX(-50%) rotate(-3deg);
+  background: rgba(255,255,255,.55); box-shadow: 0 1px 2px rgba(0,0,0,.12);
+}
+.sticky.grid {
+  background-image: linear-gradient(rgba(60,110,160,.16) 1px, transparent 1px), linear-gradient(90deg, rgba(60,110,160,.16) 1px, transparent 1px);
+  background-size: 20px 20px; background-position: 0 0;
+}
+.sticky h2 { font-family: var(--f-hand); font-weight: 400; font-size: 1.5rem; margin: 0; line-height: 1.3; }
+.sticky .to { font-family: var(--f-latin); font-size: 1.25rem; opacity: .7; }
+.field-title { font-family: var(--f-hand); font-size: 1.15rem; margin: 0 0 6px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.field-title small { font-family: var(--f-body); font-size: .75rem; opacity: .65; }
+.goals { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.goals li { display: grid; grid-template-columns: 26px minmax(0,1fr) 28px; align-items: center; gap: 4px; }
+.goals .n { font-family: var(--f-latin); font-size: 1.3rem; opacity: .7; }
+.sticky input[type=text], .sticky textarea {
+  width: 100%; border: 0; background: transparent; color: var(--paper-ink);
+  font-family: var(--f-hand); font-size: 1.2rem; line-height: 32px; padding: 0 2px; border-radius: 2px;
+}
+.sticky input[type=text] { border-bottom: 1.5px dashed rgba(42,37,32,.25); }
+.sticky textarea { resize: vertical; min-height: 160px; }
+.sticky input::placeholder, .sticky textarea::placeholder { color: rgba(42,37,32,.38); }
+.sticky input:focus-visible, .sticky textarea:focus-visible { outline: 2px solid rgba(42,37,32,.5); outline-offset: 2px; }
+.icon-btn { width: 28px; height: 28px; border: 0; background: transparent; color: var(--paper-ink); opacity: .45; cursor: pointer; font-size: 1.1rem; border-radius: 50%; }
+.icon-btn:hover { opacity: .9; background: rgba(0,0,0,.06); }
+.icon-btn:focus-visible { outline: 2px solid var(--paper-ink); opacity: 1; }
+.add-goal { justify-self: start; border: 1.5px dashed rgba(42,37,32,.35); background: transparent; color: var(--paper-ink); font-family: var(--f-hand); font-size: 1rem; padding: 2px 14px; border-radius: 999px; cursor: pointer; }
+.add-goal:hover { background: rgba(0,0,0,.05); }
+.add-goal:focus-visible { outline: 2px solid var(--paper-ink); }
+.sign { display: flex; justify-content: flex-end; align-items: baseline; gap: 8px; font-family: var(--f-hand); font-size: 1.05rem; }
+.sign input { max-width: 160px; text-align: right; }
+
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+.submit {
+  font-family: var(--f-hand); font-size: 1.3rem; padding: 10px 28px; border: 0; border-radius: 999px; cursor: pointer;
+  background: var(--post); color: var(--post-ink); box-shadow: 0 4px 0 var(--post-deep);
+  transition: transform .1s, box-shadow .1s;
+}
+.submit:hover { transform: translateY(-1px); box-shadow: 0 5px 0 var(--post-deep); }
+.submit:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--post-deep); }
+.submit:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.submit:disabled { opacity: .55; cursor: progress; }
+.hint { font-size: .85rem; color: var(--ink-soft); }
+.hint.err { color: var(--post); }
+
+/* ---------- my letters ---------- */
+.letters-sec { margin-top: 56px; display: grid; gap: 16px; }
+.letters-sec h2 { font-family: var(--f-hand); font-weight: 400; font-size: 1.7rem; margin: 0; }
+.letters { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 22px; }
+.env {
+  --paper: var(--p-lemon);
+  position: relative; background: var(--paper); color: var(--paper-ink); border-radius: 3px; padding: 18px 18px 16px;
+  min-height: 150px; display: grid; gap: 6px; align-content: start;
+  box-shadow: 0 10px 20px -10px rgba(0,0,0,.4);
+  transform: rotate(var(--r, 0deg));
+  overflow: hidden;
+}
+.env::before { /* envelope flap */
+  content: ""; position: absolute; inset: 0 0 auto 0; height: 58px;
+  background: linear-gradient(to bottom right, transparent 49.5%, rgba(0,0,0,.08) 50%) left/50% 100% no-repeat,
+              linear-gradient(to bottom left, transparent 49.5%, rgba(0,0,0,.08) 50%) right/50% 100% no-repeat;
+  transform: scaleY(-1); pointer-events: none;
+}
+.env .seal { position: absolute; right: 14px; top: 34px; width: 44px; height: 44px; border-radius: 50%; background: var(--post); color: var(--post-ink); display: grid; place-items: center; font-family: var(--f-latin); font-size: 1rem; box-shadow: inset 0 0 0 3px rgba(255,255,255,.25); transform: rotate(-12deg); }
+.env .stamp-date { font-family: var(--f-latin); font-size: 1.15rem; opacity: .7; margin-top: 44px; }
+.env .open-on { font-family: var(--f-hand); font-size: 1.1rem; }
+.env .left { font-size: .82rem; opacity: .75; font-variant-numeric: tabular-nums; }
+.env .bar { height: 5px; border-radius: 3px; background: rgba(42,37,32,.12); overflow: hidden; margin-top: 4px; }
+.env .bar i { display: block; height: 100%; background: var(--paper-ink); opacity: .55; }
+.env button { justify-self: start; margin-top: 6px; font-family: var(--f-hand); font-size: 1rem; border: 1.5px solid var(--paper-ink); background: transparent; color: var(--paper-ink); border-radius: 999px; padding: 2px 14px; cursor: pointer; }
+.env button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.env.ready { animation: wiggle 2.4s ease-in-out infinite; }
+@keyframes wiggle { 0%,90%,100% { transform: rotate(var(--r,0deg)); } 94% { transform: rotate(calc(var(--r,0deg) + 2deg)); } 97% { transform: rotate(calc(var(--r,0deg) - 2deg)); } }
+.empty { border: 2px dashed var(--line); border-radius: 8px; padding: 24px; color: var(--ink-soft); text-align: center; font-size: .92rem; }
+.store-note { font-size: .8rem; color: var(--ink-soft); }
+
+/* ---------- first-person drop scene ---------- */
+.scene { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; overflow: hidden;
+  background: radial-gradient(120% 90% at 50% 30%, #5b6f7c 0%, #2a343b 70%, #1b2227 100%); }
+.scene[hidden] { display: none !important; }
+.stage { position: relative; width: min(92vw, 560px); height: min(100%, 760px); perspective: 900px; }
+.mb { position: absolute; left: 50%; top: 4%; width: 100%; transform: translateX(-50%); }
+.mb-top { position: relative; z-index: 3; height: 300px; background: linear-gradient(180deg, #e44a3b, var(--post)); border-radius: 46% 46% 0 0 / 30% 30% 0 0; box-shadow: inset -18px 0 30px rgba(0,0,0,.18), inset 14px 0 20px rgba(255,255,255,.1); }
+.mb-top .plate { position: absolute; left: 50%; top: 92px; transform: translateX(-50%); background: var(--brass); color: #3a2c0d; padding: 6px 22px; border-radius: 4px; font-family: var(--f-latin); font-size: 1.6rem; font-weight: 700; letter-spacing: .04em; box-shadow: inset 0 -3px 0 rgba(0,0,0,.18); white-space: nowrap; }
+.mb-top .crown { position: absolute; left: 50%; top: 24px; transform: translateX(-50%); font-family: var(--f-hand); color: var(--post-ink); font-size: 1.3rem; opacity: .9; white-space: nowrap; }
+.mb-top .lip { position: absolute; left: 14%; right: 14%; bottom: 0; height: 16px; background: #b52c1f; border-radius: 6px 6px 0 0; }
+.mb-slot { position: relative; z-index: 1; height: 26px; margin: 0 14%; background: #120806; box-shadow: inset 0 8px 10px rgba(0,0,0,.9); }
+.mb-flap { position: absolute; z-index: 4; left: 14%; right: 14%; top: 300px; height: 22px; background: #c33325; border-radius: 0 0 4px 4px; transform-origin: top center; box-shadow: 0 3px 4px rgba(0,0,0,.3); }
+.mb-bottom { position: relative; z-index: 1; height: 900px; background: linear-gradient(180deg, var(--post), #b92d20); box-shadow: inset -18px 0 30px rgba(0,0,0,.18), inset 14px 0 20px rgba(255,255,255,.08); }
+.mb-bottom .times { position: absolute; left: 50%; top: 250px; transform: translateX(-50%); background: #f4efe6; color: #3b2a22; padding: 8px 16px; font-size: .78rem; line-height: 1.5; border-radius: 3px; text-align: center; width: 62%; }
+.mb-bottom .times b { font-family: var(--f-hand); font-weight: 400; font-size: 1rem; display: block; }
+.carrier { position: absolute; z-index: 2; left: 50%; top: 326px; width: 62%; transform: translate(-50%, 70vh) rotateX(0deg); transform-origin: 50% 0; }
+.note-fold { position: relative; height: 150px; background: var(--paper, var(--p-lemon)); border-radius: 2px; box-shadow: 0 8px 20px rgba(0,0,0,.4); overflow: hidden; }
+.note-fold::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; background: rgba(0,0,0,.12); }
+.note-fold span { position: absolute; left: 14px; top: 12px; font-family: var(--f-latin); font-size: 1.25rem; color: var(--paper-ink); opacity: .75; }
+.hand { position: absolute; left: 50%; top: 96px; width: 180px; transform: translateX(-36%); filter: drop-shadow(0 10px 14px rgba(0,0,0,.35)); }
+.thud { position: absolute; z-index: 5; left: 50%; top: 250px; transform: translateX(-50%); font-family: var(--f-hand); color: #fff; font-size: 2.4rem; opacity: 0; text-shadow: 0 3px 10px rgba(0,0,0,.5); white-space: nowrap; }
+.skip { position: absolute; z-index: 6; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(env(safe-area-inset-bottom, 0px) + 16px); background: rgba(255,255,255,.15); color: #fff; border: 0; padding: 6px 14px; border-radius: 999px; font-size: .85rem; cursor: pointer; }
+.skip:focus-visible { outline: 2px solid #fff; }
+
+.quote-card { position: absolute; z-index: 7; left: 50%; top: 50%; width: min(88vw, 440px); transform: translate(-50%, -50%) rotate(-1.5deg);
+  background: var(--p-grid); color: var(--paper-ink); padding: 30px 28px 22px; border-radius: 3px; box-shadow: 0 30px 60px rgba(0,0,0,.5); display: grid; gap: 14px; text-align: center; }
+.quote-card[hidden] { display: none !important; }
+.quote-card .kicker { font-family: var(--f-latin); font-size: 1.3rem; color: #c0392b; }
+.quote-card blockquote { margin: 0; font-family: var(--f-hand); font-size: 1.45rem; line-height: 1.5; text-wrap: balance; }
+.quote-card .en { font-family: var(--f-latin); font-size: 1.3rem; opacity: .7; line-height: 1.25; }
+.quote-card .meta { font-size: .85rem; opacity: .7; }
+.quote-card .row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.quote-card button { font-family: var(--f-hand); font-size: 1.05rem; border-radius: 999px; padding: 6px 18px; cursor: pointer; border: 1.5px solid var(--paper-ink); background: transparent; color: var(--paper-ink); }
+.quote-card button.primary { background: #d8392b; border-color: #d8392b; color: #fff4e8; }
+.quote-card button:focus-visible { outline: 2px solid #2b6cb0; outline-offset: 2px; }
+
+/* ---------- open-letter dialog ---------- */
+.reader { position: fixed; inset: 0; z-index: 60; background: rgba(10,14,18,.6); display: grid; place-items: center; overflow-y: auto;
+  padding: calc(env(safe-area-inset-top, 0px) + 20px) max(16px, env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + 20px) max(16px, env(safe-area-inset-left, 0px)); }
+.reader[hidden] { display: none !important; }
+.reader .sticky { width: min(100%, 600px); transform: rotate(.4deg); }
+.reader .msg { font-family: var(--f-hand); font-size: 1.2rem; line-height: 32px; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
+.check-goals li { grid-template-columns: minmax(0,1fr) auto; }
+.check-goals .gt { font-family: var(--f-hand); font-size: 1.15rem; line-height: 1.5; overflow-wrap: anywhere; }
+.verdict { display: flex; gap: 6px; }
+.verdict button { font-size: .8rem; border: 1.5px solid rgba(42,37,32,.4); background: transparent; color: var(--paper-ink); border-radius: 999px; padding: 2px 10px; cursor: pointer; font-family: var(--f-body); }
+.verdict button[aria-pressed=true] { background: var(--paper-ink); color: var(--paper); border-color: var(--paper-ink); }
+.score { font-family: var(--f-hand); font-size: 1.2rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .env.ready, .postbox.thunk { animation: none; }
+}
+/* ---------- sticky note look ---------- */
+.sticky {
+  width: 100%; max-width: 600px; border-radius: 1px; transform: rotate(-1deg);
+  background-color: var(--paper);
+  background-image: linear-gradient(180deg, rgba(0,0,0,.035), rgba(0,0,0,0) 34px), linear-gradient(180deg, transparent 65%, rgba(0,0,0,.035));
+  background-size: auto; background-position: 0 0;
+  padding: 46px clamp(20px, 4vw, 40px) 44px;
+  box-shadow: 0 1px 1px rgba(0,0,0,.12), 0 8px 16px -10px rgba(0,0,0,.2), 0 26px 22px -20px rgba(0,0,0,.45);
+}
+.sticky::before { display: none; }
+.sticky::after {
+  content: ""; position: absolute; right: 0; bottom: 0; width: 38px; height: 38px; pointer-events: none;
+  background: linear-gradient(315deg, var(--fold-bg, var(--bg)) 50%, transparent 50%),
+              linear-gradient(315deg, transparent 50%, rgba(0,0,0,.13) 50%, rgba(0,0,0,.04));
+}
+.sticky.grid { background-color: var(--p-grid); }
+.reader .sticky::after { display: none; }
+.sticky input[type=text] { border-bottom: 1.5px solid rgba(42,37,32,.14); }
+.sticky textarea { border-radius: 2px; padding: 0 2px; line-height: 1.75; }
+.paper-opt span {
+  width: 60px; height: 60px; border-radius: 1px;
+  background-image: linear-gradient(180deg, rgba(0,0,0,.06) 0 11px, transparent 11px);
+  box-shadow: 0 1px 1px rgba(0,0,0,.12), 0 10px 9px -8px rgba(0,0,0,.4);
+}
+.welcome-card h1, .main header h1 { white-space: nowrap; font-size: clamp(1.6rem, 7vw, 3rem); }
+.welcome-card .name-note { max-width: 460px; }
+/* ---------- owner test bar + arrival banner ---------- */
+.testbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 14px; border: 1.5px dashed var(--line); border-radius: 10px; font-size: .85rem; color: var(--ink-soft); background: var(--surface); }
+.testbar[hidden], .arrival[hidden] { display: none !important; }
+.testbar b { color: var(--ink); font-weight: 700; }
+.testbar button, .arrival button { font-family: var(--f-body); font-size: .85rem; font-weight: 500; border-radius: 999px; padding: 5px 14px; cursor: pointer; border: 1.5px solid var(--ink); background: transparent; color: var(--ink); }
+.testbar button[aria-pressed=true] { background: var(--post); border-color: var(--post); color: var(--post-ink); }
+.testbar button:focus-visible, .arrival button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.arrival { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 14px 18px; border-radius: 10px; background: var(--post); color: var(--post-ink); font-family: var(--f-hand); font-size: 1.3rem; }
+.arrival button { border-color: var(--post-ink); color: var(--post-ink); }
+.arrival button:hover { background: rgba(255,255,255,.15); }
+.main header { position: relative; }
+/* ---------- opening animation ---------- */
+.opening { position: relative; width: min(80vw, 340px); aspect-ratio: 16 / 10; max-width: 100%; perspective: 900px; }
+.opening[hidden], .reader .sticky[hidden] { display: none !important; }
+.op-env { position: absolute; inset: 0; background: var(--paper); border-radius: 4px; box-shadow: 0 30px 50px rgba(0,0,0,.45); }
+.op-env.grid { background-color: var(--p-grid); }
+.op-back { position: absolute; inset: 0; border-radius: 4px; background: linear-gradient(to top right, transparent 49.6%, rgba(0,0,0,.07) 50%) left/50% 100% no-repeat, linear-gradient(to top left, transparent 49.6%, rgba(0,0,0,.07) 50%) right/50% 100% no-repeat; }
+.op-flap { position: absolute; left: 0; right: 0; top: 0; height: 58%; transform-origin: 50% 0; clip-path: polygon(0 0, 100% 0, 50% 100%); background: var(--paper); filter: brightness(.9); z-index: 2; }
+.op-seal { position: absolute; z-index: 3; left: 50%; top: 58%; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; background: var(--post); color: var(--post-ink); display: grid; place-items: center; font-family: var(--f-latin); font-size: 1.15rem; box-shadow: inset 0 0 0 4px rgba(255,255,255,.25), 0 3px 6px rgba(0,0,0,.3); }
+.op-note { position: absolute; z-index: 1; left: 8%; right: 8%; top: 10%; height: 80%; background: var(--paper); filter: brightness(1.04); border-radius: 2px; box-shadow: 0 2px 4px rgba(0,0,0,.15); }
+.op-label { position: absolute; left: 0; right: 0; bottom: -2.2em; text-align: center; color: #fff; font-family: var(--f-hand); font-size: 1.3rem; }
+.quote-card .kicker { font-family: var(--f-hand); font-size: 2.2rem; line-height: 1.1; color: #c0392b; }
+.quote-card .sub { font-size: .95rem; opacity: .7; margin-top: -6px; }
+.quote-card blockquote { font-size: 1.55rem; }
+/* ---------- the little cat ---------- */
+#cat { position: fixed; left: 0; top: 0; width: 58px; height: 44px; pointer-events: none; z-index: 75; will-change: transform; }
+#cat svg { width: 100%; height: 100%; overflow: visible; transition: transform .18s ease; }
+#cat.left svg { transform: scaleX(-1); }
+#cat .leg { transform-box: fill-box; transform-origin: 50% 10%; }
+#cat.walk .leg-a { animation: cat-step .26s ease-in-out infinite alternate; }
+#cat.walk .leg-b { animation: cat-step .26s ease-in-out infinite alternate-reverse; }
+#cat.walk .cat-body { animation: cat-bob .26s ease-in-out infinite alternate; }
+#cat .tail { transform-box: view-box; transform-origin: 15px 27px; animation: cat-tail 1.8s ease-in-out infinite alternate; }
+#cat .pose-stand { display: none; }
+#cat.walk .pose-stand { display: block; }
+#cat.walk .pose-sit { display: none; }
+#cat .sit-tail { transform-box: view-box; transform-origin: 25px 42px; animation: cat-swish 1s ease-in-out infinite alternate; }
+#cat.sleep .sit-tail { animation: cat-swish-slow 3s ease-in-out infinite alternate; }
+#cat .sit-head { transform-box: view-box; transform-origin: 38px 22px; animation: cat-tilt 3.2s ease-in-out infinite; }
+#cat.sleep .sit-head { animation: none; transform: rotate(8deg) translateY(2px); }
+@keyframes cat-swish { from { transform: rotate(-38deg); } to { transform: rotate(18deg); } }
+@keyframes cat-swish-slow { from { transform: rotate(-8deg); } to { transform: rotate(6deg); } }
+@keyframes cat-tilt { 0%, 70%, 100% { transform: rotate(0); } 80%, 90% { transform: rotate(-9deg); } }
+#cat .eye-closed, #cat .zzz { display: none; }
+#cat.sleep .eye-open { display: none; }
+#cat.sleep .eye-closed { display: block; }
+#cat.sleep .zzz { display: block; }
+#cat.sleep .tail { animation-duration: 4s; }
+#cat .zzz { position: absolute; right: -6px; top: -14px; font-family: var(--f-hand); font-size: 14px; color: var(--ink-soft); animation: cat-z 2s ease-in-out infinite; }
+@keyframes cat-step { from { transform: rotate(-24deg); } to { transform: rotate(24deg); } }
+@keyframes cat-bob { from { transform: translateY(0); } to { transform: translateY(-1.5px); } }
+@keyframes cat-tail { from { transform: rotate(-10deg); } to { transform: rotate(14deg); } }
+@keyframes cat-z { 0% { opacity: 0; transform: translateY(4px); } 40% { opacity: 1; } 100% { opacity: 0; transform: translateY(-10px); } }
+@media (prefers-reduced-motion: reduce) { #cat .leg, #cat .tail, #cat .cat-body, #cat .zzz, #cat .sit-tail, #cat .sit-head { animation: none !important; } }
+.sticky input[type=password] { width: 100%; border: 0; border-bottom: 1.5px solid rgba(42,37,32,.14); background: transparent; color: var(--paper-ink); font-family: var(--f-hand); font-size: 1.5rem; line-height: 36px; padding: 0 2px; border-radius: 2px; }
+.sticky input[type=password]:focus-visible { outline: 2px solid rgba(42,37,32,.5); outline-offset: 2px; }
+.pw-note { font-size: .8rem; line-height: 1.5; opacity: .72; }
+.owner-entry { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; }
+.owner-entry input { font: inherit; font-size: .85rem; padding: 5px 10px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); width: 200px; max-width: 100%; }
+.owner-entry .small-btn { font-family: var(--f-body); font-size: .82rem; border-radius: 999px; padding: 4px 12px; cursor: pointer; border: 1.5px solid var(--ink); background: transparent; color: var(--ink); }
+/* ---------- welcome + language switch ---------- */
+.welcome { min-height: 100%; display: grid; place-items: center; padding-block: 64px 48px; }
+.welcome[hidden], .main[hidden] { display: none !important; }
+.welcome-card { width: min(100%, 560px); display: grid; gap: 18px; justify-items: center; text-align: center; }
+.welcome-card .postbox { max-width: 150px; }
+.name-note { --paper: var(--p-lemon); width: 100%; transform: rotate(-1deg); padding: 30px 26px 22px; gap: 12px; text-align: left; }
+.name-note label { font-family: var(--f-hand); font-size: 1.25rem; line-height: 1.3; }
+.name-note input[type=text] { font-size: 1.5rem; }
+.welcome .actions { justify-content: center; }
+.hello-bar { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; font-family: var(--f-hand); font-size: 1.15rem; }
+.hello-bar b { font-weight: 400; color: var(--post); }
+.linkish { background: none; border: 0; padding: 0; color: var(--ink-soft); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; font-family: var(--f-body); font-size: .82rem; }
+.linkish:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.lang {
+  position: absolute; z-index: 20;
+  top: calc(env(safe-area-inset-top, 0px) + 16px);
+  right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; padding: 3px; gap: 2px; border-radius: 999px;
+  background: var(--surface); box-shadow: 0 1px 0 var(--line), 0 4px 12px rgba(0,0,0,.08);
+}
+.lang button { border: 0; background: transparent; color: var(--ink-soft); font-family: var(--f-body); font-size: .85rem; font-weight: 500; padding: 5px 12px; border-radius: 999px; cursor: pointer; }
+.lang button[aria-pressed=true] { background: var(--ink); color: var(--bg); }
+.lang button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+</style>
+
+</head>
+<body>
+<!-- language switch -->
+<div class="lang" role="group" aria-label="Language / 语言">
+  <button type="button" id="lang-zh" lang="zh" aria-pressed="true">中文</button>
+  <button type="button" id="lang-en" lang="en" aria-pressed="false">English</button>
+</div>
+
+<!-- ============ welcome ============ -->
+<section class="welcome wrap" id="welcome" aria-labelledby="welcome-h">
+  <form class="welcome-card" id="name-form" novalidate>
+    <svg class="postbox" viewBox="0 0 240 340" aria-hidden="true">
+      <ellipse cx="120" cy="330" rx="92" ry="8" fill="rgba(0,0,0,.15)"/>
+      <rect x="58" y="270" width="124" height="58" rx="4" fill="#3c4247"/>
+      <path d="M40 110 Q40 22 120 22 Q200 22 200 110 L200 282 Q200 292 190 292 L50 292 Q40 292 40 282 Z" fill="var(--post)"/>
+      <rect x="32" y="102" width="176" height="14" rx="4" fill="var(--post-deep)"/>
+      <rect x="64" y="132" width="112" height="12" rx="3" fill="#160a07"/>
+      <rect x="84" y="62" width="72" height="24" rx="3" fill="var(--brass)"/>
+      <text x="120" y="80" text-anchor="middle" font-family="Caveat, cursive" font-size="20" font-weight="700" fill="#3a2c0d">2028</text>
+    </svg>
+    <div class="eyebrow">Dear me, see you in 2028</div>
+    <h1 id="welcome-h" data-t="title"></h1>
+    <div class="sticky name-note">
+      <label for="name-input" data-t="name_label"></label>
+      <input type="text" id="name-input" maxlength="30" autocomplete="username" data-tp="name_ph">
+      <label for="pw-input" data-t="pw_label"></label>
+      <input type="password" id="pw-input" maxlength="64" autocomplete="current-password" data-tp="pw_ph">
+      <small class="pw-note" data-t="pw_note"></small>
+    </div>
+    <div class="actions">
+      <button class="submit" type="submit" id="continue" data-t="continue"></button>
+    </div>
+    <span class="hint" id="name-hint" aria-live="polite"></span>
+  </form>
+</section>
+
+<!-- ============ main ============ -->
+<div class="wrap main" id="main" hidden>
+  <header>
+    <div class="hello-bar"><span><span data-t="hi"></span> <b id="hello-name"></b> 👋</span><button type="button" class="linkish" id="change-name" data-t="change_name"></button></div>
+    <h1 data-t="title"></h1>
+    <p class="lede" data-t="lede"></p>
+    <div class="testbar" id="testbar" hidden><span><b data-t="test_title"></b> <span data-t="test_desc"></span></span><button type="button" id="test-toggle" aria-pressed="false" data-t="test_on"></button></div>
+    <div class="arrival" id="arrival" hidden><span data-t="arrived"></span><button type="button" id="arrival-open" data-t="open_now"></button></div>
+  </header>
+
+  <div class="desk">
+    <aside class="box-col" data-ta="postbox">
+      <svg class="postbox" id="postbox" viewBox="0 0 240 340" role="img">
+        <ellipse cx="120" cy="330" rx="92" ry="8" fill="rgba(0,0,0,.15)"/>
+        <rect x="58" y="270" width="124" height="58" rx="4" fill="#3c4247"/>
+        <path d="M40 110 Q40 22 120 22 Q200 22 200 110 L200 282 Q200 292 190 292 L50 292 Q40 292 40 282 Z" fill="var(--post)"/>
+        <path d="M170 40 Q200 62 200 110 L200 282 Q200 292 190 292 L176 292 L176 110 Q176 66 170 40 Z" fill="rgba(0,0,0,.14)"/>
+        <rect x="32" y="102" width="176" height="14" rx="4" fill="var(--post-deep)"/>
+        <rect x="64" y="132" width="112" height="12" rx="3" fill="#160a07"/>
+        <rect x="62" y="128" width="116" height="6" rx="2" fill="var(--post-deep)"/>
+        <rect x="84" y="62" width="72" height="24" rx="3" fill="var(--brass)"/>
+        <text x="120" y="80" text-anchor="middle" font-family="Caveat, cursive" font-size="20" font-weight="700" fill="#3a2c0d">2028</text>
+        <rect x="72" y="168" width="96" height="56" rx="3" fill="#f4efe6"/>
+        <text x="120" y="189" text-anchor="middle" font-size="11" fill="#3b2a22" font-family="Noto Sans SC, sans-serif" data-t="box_opens"></text>
+        <text x="120" y="211" text-anchor="middle" font-size="15" fill="#3b2a22" font-family="ZCOOL KuaiLe, cursive">2028.01.01</text>
+      </svg>
+      <div class="count" id="count" aria-live="polite"></div>
+    </aside>
+
+    <form class="writer" id="writer" novalidate>
+      <div>
+        <p class="step-label" data-t="step1"></p>
+        <div class="papers" role="radiogroup" data-ta="papers">
+          <label class="paper-opt"><input type="radio" name="paper" id="paper-lemon" value="lemon" checked><span style="background-color:var(--p-lemon);--r:-3deg" data-t="p_lemon"></span></label>
+          <label class="paper-opt"><input type="radio" name="paper" id="paper-mint" value="mint"><span style="background-color:var(--p-mint);--r:2deg" data-t="p_mint"></span></label>
+          <label class="paper-opt"><input type="radio" name="paper" id="paper-peach" value="peach"><span style="background-color:var(--p-peach);--r:-1deg" data-t="p_peach"></span></label>
+          <label class="paper-opt"><input type="radio" name="paper" id="paper-sky" value="sky"><span style="background-color:var(--p-sky);--r:3deg" data-t="p_sky"></span></label>
+          <label class="paper-opt"><input type="radio" name="paper" id="paper-lilac" value="lilac"><span style="background-color:var(--p-lilac);--r:-2deg" data-t="p_lilac"></span></label>
+          <label class="paper-opt"><input type="radio" name="paper" id="paper-grid" value="grid"><span style="background:var(--p-grid);background-image:linear-gradient(rgba(60,110,160,.2) 1px,transparent 1px),linear-gradient(90deg,rgba(60,110,160,.2) 1px,transparent 1px);background-size:10px 10px;--r:1deg" data-t="p_grid"></span></label>
+        </div>
+      </div>
+
+      <div>
+        <p class="step-label" data-t="step2"></p>
+        <div class="sticky" id="sticky">
+          <div>
+            <div class="to">To: me, 2028</div>
+            <h2 data-t="dear"></h2>
+          </div>
+          <div>
+            <p class="field-title"><span data-t="goals_title"></span> <small id="goal-count"></small></p>
+            <ol class="goals" id="goals"></ol>
+          </div>
+          <button type="button" class="add-goal" id="add-goal" data-t="add_goal"></button>
+          <div>
+            <p class="field-title"><label for="message" data-t="msg_title"></label></p>
+            <textarea id="message" maxlength="2000" data-tp="msg_ph"></textarea>
+          </div>
+          <div class="sign"><label for="signature" data-t="sign"></label><input type="text" id="signature" maxlength="30"></div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="submit" type="submit" id="submit" data-t="submit"></button>
+        <span class="hint" id="hint" aria-live="polite"></span>
+      </div>
+    </form>
+  </div>
+
+  <section class="letters-sec" aria-labelledby="letters-h">
+    <h2 id="letters-h" data-t="letters_h"></h2>
+    <div class="letters" id="letters"></div>
+    <p class="store-note" id="store-note"></p>
+    <form class="owner-entry" id="owner-form" novalidate>
+      <button type="button" class="linkish" id="owner-btn" data-t="owner_entry"></button>
+      <span id="owner-fields" hidden><input type="password" id="owner-key" autocomplete="off" data-tp="owner_ph"> <button type="submit" class="small-btn" data-t="owner_go"></button></span>
+      <span class="hint" id="owner-hint" aria-live="polite"></span>
+    </form>
+  </section>
+</div>
+
+<!-- first-person drop -->
+<div class="scene" id="scene" hidden aria-live="polite">
+  <div class="stage" id="stage">
+    <div class="mb">
+      <div class="mb-top"><div class="crown" data-t="crown"></div><div class="plate">2028</div><div class="lip"></div></div>
+      <div class="mb-slot"></div>
+      <div class="mb-bottom"><div class="times"><b data-t="next_collection"></b><span>2028.01.01</span></div></div>
+    </div>
+    <div class="mb-flap" id="flap"></div>
+    <div class="carrier" id="carrier">
+      <div class="note-fold" id="note-fold"><span>to: me ♡</span></div>
+      <svg class="hand" viewBox="0 0 200 220" aria-hidden="true">
+        <path d="M58 40 Q50 10 70 8 Q86 6 90 34 L96 70 L104 22 Q108 2 124 6 Q138 10 134 34 L128 76 L142 40 Q150 22 164 30 Q176 38 168 60 L150 110 Q170 92 182 100 Q194 110 182 128 L140 186 Q122 214 86 214 L70 214 Q40 212 34 180 L26 110 Q22 80 40 78 Q54 78 58 96 Z" fill="#f2c4a4" stroke="#c98d6b" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M60 96 L58 60 M96 72 L96 92 M128 78 L126 96" stroke="#c98d6b" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+      </svg>
+    </div>
+    <div class="thud" id="thud" data-t="thud"></div>
+  </div>
+  <button class="skip" id="skip" type="button" data-t="skip"></button>
+  <div class="quote-card" id="quote-card" hidden role="dialog" aria-modal="true" aria-labelledby="quote-kicker">
+    <div class="kicker" id="quote-kicker" data-t="sent"></div>
+    <div class="sub" data-t="quote_for_you"></div>
+    <blockquote id="quote-text"></blockquote>
+    <div class="meta" id="quote-meta"></div>
+    <div class="row">
+      <button type="button" class="primary" id="close-scene" data-t="see_you"></button>
+    </div>
+  </div>
+</div>
+
+<!-- open a letter (only from 2028.01.01) -->
+<div class="reader" id="reader" hidden role="dialog" aria-modal="true" aria-labelledby="reader-h">
+  <div class="opening" id="opening" hidden>
+    <div class="op-env" id="op-env"><div class="op-back"></div><div class="op-note" id="op-note"></div><div class="op-flap" id="op-flap"></div><div class="op-seal" id="op-seal">2028</div></div>
+    <div class="op-label" data-t="opening"></div>
+  </div>
+  <div class="sticky" id="reader-sticky">
+    <div>
+      <div class="to" id="reader-from"></div>
+      <h2 id="reader-h" data-t="dear"></h2>
+    </div>
+    <div>
+      <p class="field-title"><span data-t="goals_title"></span> <span class="score" id="reader-score"></span></p>
+      <ol class="goals check-goals" id="reader-goals"></ol>
+    </div>
+    <p class="msg" id="reader-msg"></p>
+    <div class="sign" id="reader-sign"></div>
+    <div class="actions"><button type="button" class="add-goal" id="reader-close" data-t="close"></button><span class="hint" id="reader-hint"></span></div>
+  </div>
+</div>
+
+<!-- a little cat that follows the pointer -->
+<div id="cat" aria-hidden="true">
+  <svg viewBox="0 0 64 48">
+    <g class="pose-sit">
+      <g class="sit-tail">
+        <path d="M25 42 Q8 45 7 33 Q6 27 10 26" fill="none" stroke="#4a2e14" stroke-width="6.5" stroke-linecap="round"/>
+        <path d="M25 42 Q8 45 7 33 Q6 27 10 26" fill="none" stroke="#f2a24f" stroke-width="3.5" stroke-linecap="round"/>
+      </g>
+      <ellipse cx="28" cy="38" rx="12" ry="7.5" fill="#f2a24f" stroke="#4a2e14" stroke-width="2"/>
+      <ellipse cx="34" cy="30" rx="10.5" ry="12.5" fill="#f2a24f" stroke="#4a2e14" stroke-width="2"/>
+      <ellipse cx="37" cy="33" rx="5" ry="8" fill="#fff3e2"/>
+      <path d="M26 33 q3 2 6 0 M25 37 q3 2 6 0" stroke="#c9742a" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <ellipse cx="36" cy="44.5" rx="3.6" ry="2.3" fill="#f2a24f" stroke="#4a2e14" stroke-width="1.8"/>
+      <ellipse cx="42" cy="44.5" rx="3.6" ry="2.3" fill="#f2a24f" stroke="#4a2e14" stroke-width="1.8"/>
+      <g class="sit-head">
+        <path d="M31 10 L33 0 L38 7 Z M41 7 L45 0 L46 10 Z" fill="#f2a24f" stroke="#4a2e14" stroke-width="2" stroke-linejoin="round"/>
+        <circle cx="38.5" cy="15" r="9.5" fill="#f2a24f" stroke="#4a2e14" stroke-width="2"/>
+        <ellipse cx="40" cy="19" rx="4.5" ry="3" fill="#fff3e2"/>
+        <g class="eye-open"><circle cx="36" cy="13.5" r="1.5" fill="#2a1a0c"/><circle cx="43" cy="13.5" r="1.5" fill="#2a1a0c"/></g>
+        <g class="eye-closed" stroke="#2a1a0c" stroke-width="1.4" stroke-linecap="round" fill="none"><path d="M34.5 14 q1.5 1.2 3 0"/><path d="M41.5 14 q1.5 1.2 3 0"/></g>
+        <path d="M39.3 17.2 h1.6 l-.8 1 z" fill="#e2637a"/>
+        <ellipse cx="33" cy="18" rx="1.8" ry="1" fill="#f3887a" opacity=".55"/>
+      </g>
+    </g>
+    <g class="pose-stand">
+    <g class="leg leg-a"><rect x="20" y="33" width="5" height="11" rx="2.5" fill="#e8913a" stroke="#4a2e14" stroke-width="1.8"/><rect x="39" y="33" width="5" height="11" rx="2.5" fill="#e8913a" stroke="#4a2e14" stroke-width="1.8"/></g>
+    <g class="cat-body">
+      <path class="tail" d="M16 27 Q4 24 6 12 Q7 8 10 9" fill="none" stroke="#4a2e14" stroke-width="6.5" stroke-linecap="round"/>
+      <path class="tail" d="M16 27 Q4 24 6 12 Q7 8 10 9" fill="none" stroke="#f2a24f" stroke-width="3.5" stroke-linecap="round"/>
+      <ellipse cx="31" cy="28" rx="17" ry="10.5" fill="#f2a24f" stroke="#4a2e14" stroke-width="2"/>
+      <path d="M26 19 q2 5 0 9 M32 18.5 q2 5 0 9" stroke="#c9742a" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <path d="M42 13 L44 3 L49 10 Z M52 10 L56 3 L57 13 Z" fill="#f2a24f" stroke="#4a2e14" stroke-width="2" stroke-linejoin="round"/>
+      <circle cx="49" cy="18" r="9.5" fill="#f2a24f" stroke="#4a2e14" stroke-width="2"/>
+      <ellipse cx="51" cy="22" rx="4.5" ry="3" fill="#fff3e2"/>
+      <g class="eye-open"><circle cx="47" cy="16.5" r="1.5" fill="#2a1a0c"/><circle cx="54" cy="16.5" r="1.5" fill="#2a1a0c"/></g>
+      <g class="eye-closed" stroke="#2a1a0c" stroke-width="1.4" stroke-linecap="round" fill="none"><path d="M45.5 17 q1.5 1.2 3 0"/><path d="M52.5 17 q1.5 1.2 3 0"/></g>
+      <path d="M50.3 20.2 h1.6 l-.8 1 z" fill="#e2637a"/>
+      <ellipse cx="44" cy="21" rx="1.8" ry="1" fill="#f3887a" opacity=".55"/>
+    </g>
+    <g class="leg leg-b"><rect x="25" y="33" width="5" height="11" rx="2.5" fill="#f2a24f" stroke="#4a2e14" stroke-width="1.8"/><rect x="44" y="33" width="5" height="11" rx="2.5" fill="#f2a24f" stroke="#4a2e14" stroke-width="1.8"/></g>
+    </g>
+  </svg>
+  <span class="zzz">z z</span>
+</div>
+<script>
+(() => {
+  const cat = document.getElementById("cat");
+  const W = 58, H = 44, NEAR = 46;
+  let x = 24, y = window.innerHeight - H - 24, tx = null, ty = null, last = performance.now(), idleSince = performance.now();
+  function place() { cat.style.transform = `translate(${x}px, ${y}px)`; }
+  function aim(e) { tx = e.clientX; ty = e.clientY; }
+  window.addEventListener("pointermove", aim, { passive: true });
+  window.addEventListener("pointerdown", aim, { passive: true });
+  window.addEventListener("resize", () => { x = Math.min(x, window.innerWidth - W); y = Math.min(y, window.innerHeight - H); place(); });
+  function tick(now) {
+    const dt = Math.min(50, now - last); last = now;
+    let moving = false;
+    if (tx != null) {
+      // stand just below-beside the arrow, facing it
+      const cx = x + W / 2, cy = y + H / 2;
+      const gx = tx, gy = ty + 26;
+      const dx = gx - cx, dy = gy - cy, d = Math.hypot(dx, dy);
+      if (d > NEAR) {
+        const step = Math.min(d - NEAR, 0.22 * dt + d * 0.02);
+        x += (dx / d) * step; y += (dy / d) * step;
+        x = Math.max(0, Math.min(window.innerWidth - W, x));
+        y = Math.max(0, Math.min(window.innerHeight - H, y));
+        moving = step > 0.4;
+      }
+      if (Math.abs(dx) > 6) cat.classList.toggle("left", dx < 0);
+    }
+    if (moving) idleSince = now;
+    cat.classList.toggle("walk", moving);
+    cat.classList.toggle("sleep", !moving && now - idleSince > 4000);
+    place();
+    requestAnimationFrame(tick);
+  }
+  place();
+  requestAnimationFrame(tick);
+})();
+</script>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const PAPERS = { lemon: "--p-lemon", mint: "--p-mint", peach: "--p-peach", sky: "--p-sky", lilac: "--p-lilac", grid: "--p-grid" };
+  const MAX_GOALS = 8;
+  const DAY = 86400000;
+  const OPEN_AT = new Date(2028, 0, 1).getTime(); // every letter opens on New Year's Day 2028, viewer's local time
+
+  /* ---------- words ---------- */
+  const T = {
+    zh: {
+      title: "寄给2028的我", name_label: "先写下你的名字", name_ph: "你的名字", continue: "继续 →",
+      name_empty: "写下名字再继续吧。", hi: "嗨，", change_name: "换人 / 退出",
+      lede: "挑一张便利贴，写下你2027年的目标和想对自己说的话，然后亲手把它投进邮筒。信会封存到 2028 年 1 月 1 日，到时候再打开看看你做到了多少。",
+      postbox: "邮筒", box_opens: "开箱时间", papers: "便利贴纸张",
+      step1: "1 · 选一张便利贴", step2: "2 · 写给2028年的自己",
+      p_lemon: "柠檬黄", p_mint: "薄荷绿", p_peach: "蜜桃粉", p_sky: "天空蓝", p_lilac: "薰衣草", p_grid: "方格纸",
+      dear: "亲爱的2028年的我：", goals_title: "我的2027目标", add_goal: "+ 再加一个目标",
+      msg_title: "想对你说的话", msg_ph: "嘿，现在的你过得怎么样？写这封信的时候，我正在……",
+      sign: "—— 现在的", sign_ph: "我", submit: "投进邮筒 ✉", hint_default: "投进去之后，这封信会封存到 2028.01.01。",
+      letters_h: "我投过的信", crown: "寄往2028年的我", next_collection: "下次开箱", thud: "咚！", skip: "跳过动画",
+      sent: "信已寄出！", quote_for_you: "送你一句话：", another: "再抽一句", see_you: "2028年见", close: "合上信",
+      goal: "目标", remove: "删除", examples: ["读完 12 本书", "学会游泳", "存一笔旅行基金", "每周运动 3 次", "去一个新城市", "早睡早起"],
+      need_goal: "至少写一个2027的目标再投递吧。", need_msg: "给2028年的自己留一句话吧，哪怕很短。",
+      sealing: "正在封信…", posted: "已投递，2028.01.01 解封。",
+      err_perm: "你在这个页面只有查看权限，投不了信。请页面主人给你参与权限。",
+      err_net: "信没寄出去，检查一下网络再按一次，你写的内容还在。",
+      note_db: "信在你的浏览器里用你的密码加密后才放进邮筒，任何人（包括邮筒主人）都看不到内容。如果你以前写过信却看不到，检查一下名字和密码是不是和当时一样。",
+      note_local: "你还没有登录 Claude，所以现在还不能投信。登录后再打开这个链接，信会存进这个邮筒里，到 2028 年用任何设备都能拆开。",
+      need_login: "请先登录 Claude 再投信，这样信才会存进邮筒，一年后才找得到。", wait: "邮筒还在打开，等一两秒再按。",
+      note_err: "暂时读不到你的信，刷新一下试试。", loading: "邮筒正在打开…",
+      count_total: (n, m) => [["邮筒里一共有 ", n, " 封信"], `其中 ${m} 封是你的`],
+      count_mine: (m) => [["邮筒里有 ", m, " 封是你的"], ""],
+      empty: "你还没有投过信。写好第一张便利贴，它会在这里等你到 2028 年。",
+      posted_on: (d) => d + " 投递", ready: "时间到了，可以拆信了", left: (d) => `${d} 开启 · 还有 ${d2(d)} 天`,
+      open: "拆开这封信", read_again: "再看看", letter_label: (d) => d + " 投递的信",
+      yes: "做到了", half: "一半", no: "还没", did_it: "这个目标达成了吗", saved: "已记下", not_saved: "没保存上，再点一次。",
+      score: (a, b) => `达成 ${a} / ${b}`,
+      test_title: "主人测试", test_desc: "模拟现在已经是 2028.01.01，看看拆信是什么样子。测试时标记的结果不会保存。", test_on: "模拟 2028.01.01", test_off: "回到今天",
+      pw_label: "再设一个密码", pw_ph: "只有你知道的密码",
+      pw_note: "第一次来：随便设一个你记得住的密码。一年后用同样的名字和密码打开，才能拆信。忘了密码，信就再也打不开了。",
+      pw_empty: "写下密码再继续吧。", pw_short: "密码至少 4 个字。", checking: "正在打开邮筒…",
+      err_server: "连不上邮筒，检查一下网络再试一次。",
+      owner_entry: "我是邮筒主人", owner_ph: "主人密钥", owner_go: "确认", owner_bad: "密钥不对。", owner_ok: "已进入主人模式。",
+      decrypt_fail: "这封信打不开，名字或密码可能和写信时不一样。",
+      locked_server: "邮筒那边还没到开信时间，2028.01.01 再来吧。",
+      arrived: "📬 你的信到了！2026 年的你在等你。", open_now: "现在拆开", opening: "拆信中…", test_nosave: "测试模式，不会保存"
+    },
+    en: {
+      title: "A letter to me in 2028", name_label: "First, what's your name?", name_ph: "Your name", continue: "Continue →",
+      name_empty: "Please enter your name to continue.", hi: "Hi,", change_name: "Switch person",
+      lede: "Pick a sticky note, write your goals for 2027 and a few words to yourself, then drop it in the postbox. It stays sealed until January 1, 2028. Then open it and see how far you got.",
+      postbox: "Postbox", box_opens: "Opens on", papers: "Sticky note paper",
+      step1: "1 · Pick a sticky note", step2: "2 · Write to yourself in 2028",
+      p_lemon: "Lemon", p_mint: "Mint", p_peach: "Peach", p_sky: "Sky", p_lilac: "Lilac", p_grid: "Grid",
+      dear: "Dear me in 2028,", goals_title: "My goals for 2027", add_goal: "+ Add a goal",
+      msg_title: "A few words to you", msg_ph: "Hey, how are you doing? As I write this, I'm…",
+      sign: "Love,", sign_ph: "me", submit: "Submit ✉", hint_default: "Once posted, it stays sealed until Jan 1, 2028.",
+      letters_h: "My sealed letters", crown: "To me, in 2028", next_collection: "Next collection", thud: "Thunk!", skip: "Skip",
+      sent: "Letter Sent!", quote_for_you: "A positive quote for you:", another: "Another one", see_you: "See you in 2028", close: "Close letter",
+      goal: "Goal", remove: "Remove", examples: ["read 12 books", "learn to swim", "save for a trip", "work out 3× a week", "visit a new city", "sleep earlier"],
+      need_goal: "Write at least one goal for 2027 first.", need_msg: "Leave yourself a few words, even short ones.",
+      sealing: "Sealing…", posted: "Posted. It opens on Jan 1, 2028.",
+      err_perm: "You can only view this page, so you can't post letters. Ask the owner for access.",
+      err_net: "The letter didn't go through. Check your connection and try again. Your note is still here.",
+      note_db: "Your letter is locked with your password in your own browser before it goes into the postbox. Nobody, not even the owner, can read it. If you wrote before but don't see your letter, check that your name and password match.",
+      note_local: "You're not signed in to Claude, so you can't post a letter yet. Sign in and open this link again; your letter will go into this postbox and you can open it from any device in 2028.",
+      need_login: "Please sign in to Claude before posting, so your letter is kept in the postbox and you can find it next year.", wait: "The postbox is still opening. Try again in a second.",
+      note_err: "Couldn't load your letters. Try refreshing.", loading: "Opening the postbox…",
+      count_total: (n, m) => [["", n, n === 1 ? " letter in the postbox" : " letters in the postbox"], `${m} of them ${m === 1 ? "is" : "are"} yours`],
+      count_mine: (m) => [["", m, m === 1 ? " letter in the postbox is yours" : " letters in the postbox are yours"], ""],
+      empty: "No letters yet. Write your first sticky note and it will wait here until 2028.",
+      posted_on: (d) => "Posted " + d, ready: "It's time. You can open it now.", left: (d) => `Opens ${d} · ${d2(d)} days to go`,
+      open: "Open letter", read_again: "Read again", letter_label: (d) => "Letter posted " + d,
+      yes: "Done", half: "Halfway", no: "Not yet", did_it: "Did you do it?", saved: "Saved", not_saved: "Not saved. Try again.",
+      score: (a, b) => `${a} / ${b} done`,
+      test_title: "Owner test", test_desc: "Pretend it's already Jan 1, 2028 and see what opening a letter looks like. Marks made while testing aren't saved.", test_on: "Simulate 2028.01.01", test_off: "Back to today",
+      pw_label: "Now pick a password", pw_ph: "A password only you know",
+      pw_note: "First time here? Choose any password you'll remember. Next year you'll need the same name and password to open your letter. If you forget it, the letter can't be opened.",
+      pw_empty: "Please enter a password to continue.", pw_short: "Use at least 4 characters.", checking: "Opening the postbox…",
+      err_server: "Couldn't reach the postbox. Check your connection and try again.",
+      owner_entry: "I'm the postbox owner", owner_ph: "Owner key", owner_go: "Enter", owner_bad: "That key isn't right.", owner_ok: "Owner mode on.",
+      decrypt_fail: "This letter won't open. Your name or password may differ from when you wrote it.",
+      locked_server: "The postbox isn't open yet. Come back on Jan 1, 2028.",
+      arrived: "📬 Your letter has arrived! The 2026 you has been waiting.", open_now: "Open it now", opening: "Opening…", test_nosave: "Test mode: not saved"
+    },
+  };
+  let testMode = false;
+  const clock = () => testMode ? OPEN_AT + 1000 : Date.now();
+  function d2() { return Math.max(0, Math.ceil((OPEN_AT - clock()) / DAY)); }
+  const QUOTES = [
+    ["你不必很厉害才能开始，但你必须开始才能变得很厉害。", "You don't have to be great to start, but you have to start to be great.", "Zig Ziglar"],
+    ["每天进步一点点，一年后你会感谢今天的自己。", "Small steps every day add up to a year you'll be proud of.", ""],
+    ["种一棵树最好的时间是十年前，其次是现在。", "The best time to plant a tree was 20 years ago. The second best time is now.", ""],
+    ["相信自己，你比想象中更勇敢、更坚强、更聪明。", "You are braver than you believe, stronger than you seem, and smarter than you think.", "A. A. Milne"],
+    ["慢慢来，比较快。", "Slow and steady is still moving forward.", ""],
+    ["未来的你，正在为现在的你鼓掌。", "Future you is already cheering for present you.", ""],
+    ["星光不问赶路人，时光不负有心人。", "Time rewards those who keep going.", ""],
+    ["行动是治愈恐惧的良药。", "Action is the antidote to fear.", ""],
+    ["今天的努力，是明年的底气。", "Today's effort is next year's confidence.", ""],
+    ["无论结果如何，愿意出发的你已经很了不起。", "Whatever happens, the you who chose to begin is already remarkable.", ""],
+    ["你所坚持的，终将反过来拥抱你。", "What you keep showing up for will one day show up for you.", ""],
+    ["前进的秘诀，就是先迈出第一步。", "The secret of getting ahead is getting started.", "Mark Twain"],
+  ];
+
+  const ls = {
+    get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+    del(k) { try { localStorage.removeItem(k); } catch {} },
+  };
+  let lang = ls.get("letter2028-lang") === "en" ? "en" : "zh";
+  const t = (k) => T[lang][k];
+
+  // status lines remember their key so they re-translate on switch
+  function say(el, key, isErr) { el.dataset.say = key || ""; el.textContent = key ? t(key) : ""; el.classList.toggle("err", !!isErr); }
+
+  function applyLang() {
+    document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+    document.title = t("title");
+    $("lang-zh").setAttribute("aria-pressed", String(lang === "zh"));
+    $("lang-en").setAttribute("aria-pressed", String(lang === "en"));
+    document.querySelectorAll("[data-t]").forEach((el) => { el.textContent = t(el.dataset.t); });
+    document.querySelectorAll("[data-tp]").forEach((el) => { el.placeholder = t(el.dataset.tp); });
+    document.querySelectorAll("[data-ta]").forEach((el) => { el.setAttribute("aria-label", t(el.dataset.ta)); });
+    $("postbox").setAttribute("aria-label", t("postbox"));
+    $("signature").placeholder = store.name || t("sign_ph");
+    document.querySelectorAll("[data-say]").forEach((el) => { if (el.dataset.say) el.textContent = t(el.dataset.say); });
+    renumber(); renderLetters();
+    if (!$("quote-card").hidden) renderQuote();
+    if (readerLetter) { fillReader(); }
+  }
+  function setLang(l) { lang = l; ls.set("letter2028-lang", l); applyLang(); }
+  $("lang-zh").addEventListener("click", () => setLang("zh"));
+  $("lang-en").addEventListener("click", () => setLang("en"));
+
+  function fmtDate(ms) { const d = new Date(ms); return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")}`; }
+
+  /* ---------- state ---------- */
+  const store = { mode: "pending", isOwner: false, letters: [], total: null, name: "", lookup: null, password: null, ownerKey: ls.get("letter2028-owner") };
+
+  /* ---------- postbox server (Supabase) ---------- */
+  const SB_URL = "https://wvscnvkzxfdakmalibow.supabase.co";
+  const SB_KEY = "sb_publishable_HRg-Pv0MBPVAt_OMp7TckQ_am1aUXjw";
+  async function rpc(fn, args) {
+    const res = await fetch(`${SB_URL}/rest/v1/rpc/${fn}`, { method: "POST", headers: { apikey: SB_KEY, "Content-Type": "application/json" }, body: JSON.stringify(args) });
+    const txt = await res.text();
+    let data = null; try { data = txt ? JSON.parse(txt) : null; } catch {}
+    if (!res.ok) { const e = new Error((data && data.message) || res.statusText); e.code = data && data.message; throw e; }
+    return data;
+  }
+
+  /* ---------- sealing: everything is encrypted with the writer's password, in this browser ---------- */
+  const enc = new TextEncoder(), dec = new TextDecoder();
+  const b64 = (buf) => { const a = new Uint8Array(buf); let s = ""; for (let i = 0; i < a.length; i++) s += String.fromCharCode(a[i]); return btoa(s); };
+  const unb64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+  const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  const normName = (n) => n.normalize("NFKC").trim().toLowerCase().replace(/\s+/g, " ");
+  async function pbkdf2(password, salt) {
+    const base = await crypto.subtle.importKey("raw", enc.encode(password), "PBKDF2", false, ["deriveBits"]);
+    return crypto.subtle.deriveBits({ name: "PBKDF2", salt, iterations: 210000, hash: "SHA-256" }, base, 256);
+  }
+  async function lookupFor(name, pw) { return hex(await pbkdf2(pw, enc.encode("letter2028|" + normName(name)))); }
+  async function aesKey(pw, salt) { return crypto.subtle.importKey("raw", await pbkdf2(pw, salt), "AES-GCM", false, ["encrypt", "decrypt"]); }
+  async function sealUp(obj, pw) {
+    const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await aesKey(pw, salt), enc.encode(JSON.stringify(obj)));
+    return { cipher: b64(ct), iv: b64(iv), salt: b64(salt) };
+  }
+  async function unseal(l, pw) {
+    const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(l.iv) }, await aesKey(pw, unb64(l.salt)), unb64(l.cipher));
+    return JSON.parse(dec.decode(pt));
+  }
+
+  /* ---------- welcome: name + password ---------- */
+  function showMain() {
+    $("hello-name").textContent = store.name;
+    $("signature").placeholder = store.name || t("sign_ph");
+    $("welcome").hidden = true; $("main").hidden = false;
+    window.scrollTo(0, 0);
+  }
+  $("name-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const name = $("name-input").value.trim(), pw = $("pw-input").value;
+    const hint = $("name-hint");
+    if (!name) { say(hint, "name_empty", true); $("name-input").focus(); return; }
+    if (!pw) { say(hint, "pw_empty", true); $("pw-input").focus(); return; }
+    if (pw.length < 4) { say(hint, "pw_short", true); $("pw-input").focus(); return; }
+    const btn = $("continue"); btn.disabled = true; say(hint, "checking");
+    try {
+      store.name = name; store.password = pw;
+      store.lookup = await lookupFor(name, pw);
+      await loadLetters();
+      ls.set("letter2027-name", name);
+      say(hint, "");
+      $("pw-input").value = "";
+      showMain();
+    } catch { say(hint, "err_server", true); store.password = null; store.lookup = null; }
+    finally { btn.disabled = false; }
+  });
+  $("change-name").addEventListener("click", () => {
+    store.password = null; store.lookup = null; store.letters = []; store.mode = "pending";
+    $("name-input").value = store.name; $("pw-input").value = ""; say($("name-hint"), "");
+    $("main").hidden = true; $("welcome").hidden = false; $("pw-input").focus();
+  });
+
+  /* ---------- the note being written ---------- */
+  const goalsEl = $("goals");
+  const sticky = $("sticky");
+  const form = $("writer");
+  let goalSeq = 0;
+
+  function addGoal(value = "", focus = false) {
+    if (goalsEl.children.length >= MAX_GOALS) return;
+    const li = document.createElement("li");
+    li.innerHTML = `<span class="n" aria-hidden="true"></span><input type="text" maxlength="120"><button type="button" class="icon-btn">×</button>`;
+    const input = li.querySelector("input");
+    input.id = "goal-" + (goalSeq++); input.value = value;
+    input.addEventListener("input", saveDraft);
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") { e.preventDefault(); if (li === goalsEl.lastElementChild) addGoal("", true); else li.nextElementSibling.querySelector("input").focus(); }
+    });
+    li.querySelector("button").addEventListener("click", () => {
+      if (goalsEl.children.length > 1) li.remove(); else input.value = "";
+      renumber(); saveDraft();
+    });
+    goalsEl.appendChild(li);
+    renumber();
+    if (focus) input.focus();
+  }
+  function renumber() {
+    const ex = t("examples");
+    [...goalsEl.children].forEach((li, i) => {
+      li.querySelector(".n").textContent = (i + 1) + ".";
+      const input = li.querySelector("input");
+      input.setAttribute("aria-label", `${t("goal")} ${i + 1}`);
+      input.placeholder = (lang === "zh" ? "比如：" : "e.g. ") + ex[i % ex.length];
+      li.querySelector("button").setAttribute("aria-label", t("remove"));
+    });
+    $("goal-count").textContent = `${goalsEl.children.length} / ${MAX_GOALS}`;
+    $("add-goal").hidden = goalsEl.children.length >= MAX_GOALS;
+  }
+  $("add-goal").addEventListener("click", () => addGoal("", true));
+
+  function currentPaper() { return form.querySelector("input[name=paper]:checked").value; }
+  function paintPaper(el, paper) {
+    el.style.setProperty("--paper", `var(${PAPERS[paper] || PAPERS.lemon})`);
+    el.classList.toggle("grid", paper === "grid");
+  }
+  form.querySelectorAll("input[name=paper]").forEach((r) => r.addEventListener("change", () => { paintPaper(sticky, currentPaper()); saveDraft(); }));
+
+  function readNote() {
+    return {
+      paper: currentPaper(),
+      goals: [...goalsEl.querySelectorAll("input")].map((i) => i.value.trim()).filter(Boolean),
+      message: $("message").value.trim(),
+      signature: $("signature").value.trim() || store.name,
+    };
+  }
+  function saveDraft() {
+    ls.set("letter2027-draft", {
+      paper: currentPaper(),
+      goalsRaw: [...goalsEl.querySelectorAll("input")].map((i) => i.value),
+      messageRaw: $("message").value,
+      signature: $("signature").value,
+    });
+  }
+  $("message").addEventListener("input", saveDraft);
+  $("signature").addEventListener("input", saveDraft);
+
+  function loadDraft() {
+    const d = ls.get("letter2027-draft");
+    if (d && PAPERS[d.paper]) { const r = $("paper-" + d.paper); if (r) r.checked = true; }
+    const goals = d && Array.isArray(d.goalsRaw) && d.goalsRaw.length ? d.goalsRaw : ["", "", ""];
+    goals.slice(0, MAX_GOALS).forEach((g) => addGoal(String(g)));
+    if (d) { $("message").value = d.messageRaw || ""; $("signature").value = d.signature || ""; }
+    paintPaper(sticky, currentPaper());
+  }
+  function resetNote() {
+    goalsEl.innerHTML = ""; ["", "", ""].forEach((g) => addGoal(g));
+    $("message").value = ""; $("signature").value = "";
+    ls.del("letter2027-draft");
+  }
+
+  /* ---------- letters from the postbox ---------- */
+  async function loadLetters() {
+    const rows = await rpc("my_letters", { p_lookup: store.lookup, p_owner_key: store.ownerKey || null });
+    store.letters = (rows || []).map((r) => ({
+      id: r.id, createdAt: Date.parse(r.created_at), openAt: OPEN_AT,
+      openedAt: r.opened_at ? Date.parse(r.opened_at) : null,
+      results: Array.isArray(r.results) ? r.results : [], paper: r.paper,
+      cipher: r.cipher, iv: r.iv, salt: r.salt, content: null,
+    }));
+    store.mode = "db";
+    say($("store-note"), "note_db");
+    renderLetters();
+    refreshTotal();
+  }
+  async function refreshTotal() {
+    if (!store.ownerKey) { store.isOwner = false; $("testbar").hidden = true; renderCount(); return false; }
+    try { store.total = await rpc("total_letters", { p_owner_key: store.ownerKey }); store.isOwner = true; }
+    catch { store.isOwner = false; store.total = null; }
+    $("testbar").hidden = !store.isOwner;
+    renderCount();
+    return store.isOwner;
+  }
+  function renderCount() {
+    const el = $("count");
+    el.textContent = "";
+    if (store.mode === "pending") { el.textContent = t("loading"); return; }
+    const mine = store.letters.length;
+    const owner = store.isOwner && store.total != null;
+    const [[pre, n, post], sub] = owner ? t("count_total")(Math.max(store.total, mine), mine) : t("count_mine")(mine);
+    const b = document.createElement("b"); b.textContent = n;
+    el.append(pre, b, post);
+    if (sub) { const s = document.createElement("small"); s.textContent = sub; el.append(s); }
+  }
+  async function saveLetter(note) {
+    const content = { ...note, name: store.name };
+    const sealed = await sealUp(content, store.password);
+    const res = await rpc("post_letter", { p_lookup: store.lookup, p_cipher: sealed.cipher, p_iv: sealed.iv, p_salt: sealed.salt, p_paper: note.paper });
+    const letter = { id: res.id, createdAt: Date.parse(res.created_at), openAt: OPEN_AT, openedAt: null, results: [], paper: note.paper, ...sealed, content };
+    store.letters = [letter, ...store.letters];
+    if (store.isOwner && store.total != null) store.total += 1;
+    renderLetters();
+    return letter;
+  }
+  async function saveVerdict(l) { await rpc("save_results", { p_lookup: store.lookup, p_id: l.id, p_results: l.results }); }
+
+  /* owner entry */
+  $("owner-btn").addEventListener("click", () => { $("owner-fields").hidden = false; $("owner-btn").hidden = true; $("owner-key").focus(); });
+  $("owner-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const key = $("owner-key").value.trim(); if (!key) return;
+    store.ownerKey = key;
+    if (await refreshTotal()) {
+      ls.set("letter2028-owner", key);
+      say($("owner-hint"), "owner_ok"); $("owner-fields").hidden = true;
+      loadLetters().catch(() => {});
+    } else { store.ownerKey = null; say($("owner-hint"), "owner_bad", true); }
+  });
+
+  /* ---------- sealed letters: dates only ---------- */
+  function renderLetters() {
+    const wrap = $("letters");
+    const list = [...store.letters].sort((a, b) => b.createdAt - a.createdAt);
+    wrap.textContent = "";
+    renderCount();
+    const waiting = list.filter((l) => clock() >= (l.openAt || OPEN_AT) && !l.openedAt && !l.results.some(Boolean));
+    $("arrival").hidden = !waiting.length;
+    arrivalLetter = waiting[waiting.length - 1] || null;
+    if (!list.length) {
+      const e = document.createElement("div"); e.className = "empty"; e.textContent = t("empty");
+      wrap.append(e); return;
+    }
+    const now = clock();
+    list.forEach((l, i) => {
+      const openAt = l.openAt || OPEN_AT;
+      const env = document.createElement("article");
+      env.className = "env";
+      paintPaper(env, l.paper);
+      env.style.setProperty("--r", ((i % 3) - 1) * 1.4 + "deg");
+      const ready = now >= openAt;
+      const pct = Math.min(100, Math.max(2, ((now - l.createdAt) / (openAt - l.createdAt)) * 100));
+      const seal = document.createElement("div"); seal.className = "seal"; seal.textContent = ready ? "open" : "2028";
+      const sd = document.createElement("div"); sd.className = "stamp-date"; sd.textContent = "sealed ✉";
+      const oo = document.createElement("div"); oo.className = "open-on"; oo.textContent = t("posted_on")(fmtDate(l.createdAt));
+      const left = document.createElement("div"); left.className = "left";
+      left.textContent = ready ? t("ready") : t("left")(fmtDate(openAt));
+      const bar = document.createElement("div"); bar.className = "bar"; const fill = document.createElement("i"); fill.style.width = pct + "%"; bar.append(fill);
+      env.append(seal, sd, oo, left, bar);
+      if (ready) {
+        env.classList.add("ready");
+        const b = document.createElement("button"); b.type = "button";
+        b.textContent = l.results.some(Boolean) ? t("read_again") : t("open");
+        b.addEventListener("click", () => openReader(l));
+        env.append(b);
+      }
+      env.setAttribute("aria-label", t("letter_label")(fmtDate(l.createdAt)));
+      wrap.append(env);
+    });
+  }
+
+  /* ---------- reading a letter, from 2028 ---------- */
+  let readerLetter = null, lastFocus = null;
+  let arrivalLetter = null;
+  async function openReader(l) {
+    if (clock() < OPEN_AT) return;
+    lastFocus = document.activeElement;
+    try {
+      if (!l.cipher) { await loadLetters(); l = store.letters.find((x) => x.id === l.id) || l; }
+      if (!l.cipher) { say($("store-note"), "locked_server", true); return; }
+      if (!l.content) l.content = await unseal(l, store.password);
+    } catch { say($("store-note"), "decrypt_fail", true); return; }
+    readerLetter = testMode ? JSON.parse(JSON.stringify(l)) : l;
+    say($("reader-hint"), testMode ? "test_nosave" : "");
+    fillReader();
+    const firstTime = !l.openedAt;
+    if (!testMode && firstTime) {
+      l.openedAt = Date.now();
+      rpc("mark_opened", { p_lookup: store.lookup, p_id: l.id }).catch(() => {});
+    }
+    $("reader").hidden = false;
+    if (reduce || (!firstTime && !testMode)) { showSticky(false); return; }
+    playOpening(l);
+  }
+  function showSticky(animate) {
+    $("opening").hidden = true;
+    const st = $("reader-sticky"); st.hidden = false;
+    if (animate) st.animate([{ opacity: 0, transform: "translateY(60px) scale(.8) rotate(-4deg)" }, { opacity: 1, transform: "translateY(0) scale(1) rotate(.4deg)" }], { duration: 550, easing: "cubic-bezier(.2,.8,.3,1.1)" });
+    $("reader-close").focus();
+  }
+  function playOpening(l) {
+    const op = $("opening"), env = $("op-env");
+    paintPaper(env, l.paper); paintPaper($("op-note"), l.paper);
+    env.classList.toggle("grid", l.paper === "grid");
+    $("reader-sticky").hidden = true; op.hidden = false;
+    const seal = $("op-seal"), flap = $("op-flap"), note = $("op-note");
+    env.animate([{ transform: "scale(.6) rotate(-8deg)", opacity: 0 }, { transform: "scale(1) rotate(-2deg)", opacity: 1 }], { duration: 450, easing: "cubic-bezier(.2,.8,.3,1.2)", fill: "forwards" }).finished
+      .then(() => seal.animate([{ transform: "rotate(0)" }, { transform: "rotate(-14deg)" }, { transform: "rotate(12deg)" }, { transform: "rotate(-8deg)" }, { transform: "scale(1.35)", opacity: 1 }, { transform: "scale(1.6)", opacity: 0 }], { duration: 750, easing: "ease-in", fill: "forwards" }).finished)
+      .then(() => flap.animate([{ transform: "rotateX(0)" }, { transform: "rotateX(180deg)" }], { duration: 450, easing: "ease-in-out", fill: "forwards" }).finished)
+      .then(() => { flap.style.zIndex = 0; return note.animate([{ transform: "translateY(0)" }, { transform: "translateY(-70%)" }], { duration: 500, easing: "ease-out", fill: "forwards" }).finished; })
+      .then(() => {
+        [env, seal, flap, note].forEach((el) => el.getAnimations().forEach((a) => a.cancel()));
+        flap.style.zIndex = "";
+        if (!$("reader").hidden) showSticky(true);
+      }).catch(() => {});
+  }
+  function fillReader() {
+    const l = readerLetter, c = l.content || {};
+    paintPaper($("reader-sticky"), l.paper);
+    $("reader-from").textContent = "From: " + (c.name || "me") + ", " + fmtDate(l.createdAt);
+    $("reader-msg").textContent = c.message || "";
+    $("reader-sign").textContent = "—— " + (c.signature || c.name || "me") + " · " + fmtDate(l.createdAt);
+    renderReaderGoals();
+  }
+  function renderReaderGoals() {
+    const l = readerLetter, ol = $("reader-goals");
+    const goals = (l.content && l.content.goals) || [];
+    ol.textContent = "";
+    goals.forEach((text, i) => {
+      const li = document.createElement("li");
+      const tx = document.createElement("span"); tx.className = "gt"; tx.textContent = (i + 1) + ". " + text;
+      const v = document.createElement("div"); v.className = "verdict"; v.setAttribute("role", "group"); v.setAttribute("aria-label", t("did_it"));
+      ["yes", "half", "no"].forEach((val) => {
+        const b = document.createElement("button"); b.type = "button"; b.textContent = t(val);
+        b.setAttribute("aria-pressed", String(l.results[i] === val));
+        b.addEventListener("click", async () => {
+          const prev = l.results;
+          l.results = goals.map((_, j) => j === i ? (prev[j] === val ? null : val) : (prev[j] || null));
+          renderReaderGoals();
+          if (testMode) { say($("reader-hint"), "test_nosave"); return; }
+          try { await saveVerdict(l); say($("reader-hint"), "saved"); }
+          catch { l.results = prev; renderReaderGoals(); say($("reader-hint"), "not_saved", true); }
+        });
+        v.append(b);
+      });
+      li.append(tx, v); ol.append(li);
+    });
+    const done = goals.filter((_, i) => l.results[i] === "yes").length;
+    $("reader-score").textContent = goals.length ? t("score")(done, goals.length) : "";
+  }
+  function closeReader() { $("reader").hidden = true; $("opening").hidden = true; $("reader-sticky").hidden = false; readerLetter = null; renderLetters(); lastFocus && lastFocus.focus && lastFocus.focus(); }
+  $("reader-close").addEventListener("click", closeReader);
+  $("test-toggle").addEventListener("click", () => {
+    testMode = !testMode;
+    const b = $("test-toggle"); b.setAttribute("aria-pressed", String(testMode)); b.dataset.t = testMode ? "test_off" : "test_on"; b.textContent = t(b.dataset.t);
+    renderLetters();
+    if (testMode) document.querySelector(".letters-sec").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  $("arrival-open").addEventListener("click", () => { if (arrivalLetter) openReader(arrivalLetter); });
+  $("reader").addEventListener("click", (e) => { if (e.target === $("reader")) closeReader(); });
+
+  /* ---------- the drop: first person ---------- */
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let anims = [], quoteIdx = -1;
+  function renderQuote() {
+    const [zh, en, who] = QUOTES[quoteIdx];
+    $("quote-text").textContent = lang === "zh" ? "“" + zh + "”" : "\u201C" + en + "\u201D";
+    $("quote-meta").textContent = who ? "— " + who : "";
+  }
+  function pickQuote() {
+    let i; do { i = Math.floor(Math.random() * QUOTES.length); } while (i === quoteIdx && QUOTES.length > 1);
+    quoteIdx = i; renderQuote();
+  }
+  function showQuote() {
+    anims.forEach((a) => a.finish && a.finish());
+    $("skip").hidden = true;
+    $("carrier").style.visibility = "hidden"; $("thud").style.visibility = "hidden";
+    pickQuote();
+    $("quote-card").hidden = false;
+    if (!reduce) $("quote-card").animate([{ opacity: 0, transform: "translate(-50%,-40%) rotate(4deg) scale(.9)" }, { opacity: 1, transform: "translate(-50%,-50%) rotate(-1.5deg) scale(1)" }], { duration: 450, easing: "cubic-bezier(.2,.8,.3,1.2)" });
+    $("close-scene").focus();
+  }
+  function playDrop(letter) {
+    const scene = $("scene");
+    paintPaper($("note-fold"), letter.paper);
+    $("carrier").style.visibility = ""; $("thud").style.visibility = "";
+    $("quote-card").hidden = true; $("skip").hidden = false;
+    scene.hidden = false;
+    $("skip").focus();
+    if (reduce) { showQuote(); return; }
+    const carrier = $("carrier"), hand = carrier.querySelector(".hand"), note = $("note-fold");
+    const flap = $("flap"), thud = $("thud"), stage = $("stage");
+    const ease = "cubic-bezier(.35,.1,.25,1)";
+    anims = [];
+    const a1 = carrier.animate([
+      { transform: "translate(-50%, 70vh) rotateX(0deg) rotate(6deg)" },
+      { transform: "translate(-50%, 40px) rotateX(18deg) rotate(-1deg)", offset: .75 },
+      { transform: "translate(-50%, 0px) rotateX(28deg) rotate(0deg)" },
+    ], { duration: 1300, easing: ease, fill: "forwards" });
+    anims.push(a1);
+    a1.finished.then(() => {
+      const fa = flap.animate([{ transform: "rotateX(0)" }, { transform: "rotateX(-70deg)", offset: .3 }, { transform: "rotateX(-70deg)", offset: .7 }, { transform: "rotateX(0)" }], { duration: 1100, easing: "ease-in-out" });
+      const na = note.animate([{ transform: "translateY(0)" }, { transform: "translateY(-160px)" }], { duration: 750, delay: 150, easing: "cubic-bezier(.5,0,.8,.6)", fill: "forwards" });
+      const ha = hand.animate([{ transform: "translateX(-36%) translateY(0)" }, { transform: "translateX(-36%) translateY(-60px)", offset: .55 }, { transform: "translateX(-36%) translateY(70vh)" }], { duration: 1300, delay: 150, easing: "ease-in-out", fill: "forwards" });
+      anims.push(fa, na, ha);
+      return na.finished;
+    }).then(() => {
+      const s = stage.animate([{ transform: "none" }, { transform: "translateY(4px) rotate(-.6deg)" }, { transform: "translateY(-2px) rotate(.4deg)" }, { transform: "none" }], { duration: 420 });
+      const tt = thud.animate([{ opacity: 0, transform: "translateX(-50%) scale(.6)" }, { opacity: 1, transform: "translateX(-50%) translateY(-30px) scale(1.15)", offset: .3 }, { opacity: 0, transform: "translateX(-50%) translateY(-70px) scale(1)" }], { duration: 1000, easing: "ease-out" });
+      anims.push(s, tt);
+      return tt.finished;
+    }).then(() => { if (!scene.hidden && $("quote-card").hidden) showQuote(); }).catch(() => {});
+  }
+  function closeScene() {
+    anims.forEach((a) => a.cancel && a.cancel());
+    [$("carrier"), $("note-fold"), $("carrier").querySelector(".hand")].forEach((el) => el.getAnimations().forEach((a) => a.cancel()));
+    $("scene").hidden = true;
+    const pb = $("postbox"); pb.classList.remove("thunk"); void pb.getBoundingClientRect(); pb.classList.add("thunk");
+    document.querySelector(".letters-sec").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+  }
+  $("skip").addEventListener("click", showQuote);
+  $("close-scene").addEventListener("click", closeScene);
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    if (!$("reader").hidden) closeReader();
+    else if (!$("scene").hidden) { if ($("quote-card").hidden) showQuote(); else closeScene(); }
+  });
+
+  /* ---------- submit ---------- */
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const note = readNote();
+    const hint = $("hint");
+    if (store.mode !== "db") { say(hint, store.mode === "pending" ? "wait" : "need_login", true); return; }
+    if (!note.goals.length) { say(hint, "need_goal", true); goalsEl.querySelector("input").focus(); return; }
+    if (!note.message) { say(hint, "need_msg", true); $("message").focus(); return; }
+    const btn = $("submit"); btn.disabled = true; say(hint, "sealing");
+    try {
+      const letter = await saveLetter(note);
+      resetNote();
+      say(hint, "posted");
+      playDrop(letter);
+    } catch (err) {
+      say(hint, "err_net", true);
+    } finally { btn.disabled = false; }
+  });
+
+  say($("hint"), "hint_default");
+  loadDraft();
+  applyLang();
+  { const n = ls.get("letter2027-name"); if (n) $("name-input").value = n; }
+})();
+</script>
+</body>
+</html>
