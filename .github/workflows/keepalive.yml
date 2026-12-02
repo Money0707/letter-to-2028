@@ -1,10 +1,13 @@
-# Free Supabase projects pause after a week without activity.
-# This pings the postbox twice a week so the letters are still reachable on 2028-01-01.
+# Free Supabase projects pause after a week without activity, and GitHub turns off
+# scheduled workflows in a repo with no activity for 60 days. This pings the postbox
+# twice a week and, once a month, commits a timestamp so the schedule stays on.
 name: Keep postbox awake
 on:
   schedule:
     - cron: "17 3 * * 1,4"
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   ping:
     runs-on: ubuntu-latest
@@ -15,3 +18,15 @@ jobs:
             -H "apikey: sb_publishable_HRg-Pv0MBPVAt_OMp7TckQ_am1aUXjw" \
             -H "Content-Type: application/json" \
             -d '{"p_lookup":"0000000000000000000000000000000000000000000000000000000000000000"}'
+      - uses: actions/checkout@v4
+      - name: Monthly heartbeat commit
+        run: |
+          month=$(date -u +%Y-%m)
+          if [ "$(cat .heartbeat 2>/dev/null)" != "$month" ]; then
+            echo "$month" > .heartbeat
+            git config user.name "postbox-bot"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add .heartbeat
+            git commit -m "Keep postbox awake ($month)"
+            git push
+          fi
