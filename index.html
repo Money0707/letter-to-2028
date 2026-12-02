@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>寄给2028的我</title>
+<title>A letter to me in 2028</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=ZCOOL+KuaiLe&family=Noto+Sans+SC:wght@400;500;700&family=Caveat:wght@500;700&display=swap">
@@ -351,8 +351,8 @@ h1 { font-family: var(--f-hand); font-weight: 400; font-size: clamp(2rem, 6vw, 3
 <body>
 <!-- language switch -->
 <div class="lang" role="group" aria-label="Language / 语言">
-  <button type="button" id="lang-zh" lang="zh" aria-pressed="true">中文</button>
-  <button type="button" id="lang-en" lang="en" aria-pressed="false">English</button>
+  <button type="button" id="lang-zh" lang="zh" aria-pressed="false">中文</button>
+  <button type="button" id="lang-en" lang="en" aria-pressed="true">English</button>
 </div>
 
 <!-- ============ welcome ============ -->
@@ -706,7 +706,7 @@ h1 { font-family: var(--f-hand); font-weight: 400; font-size: clamp(2rem, 6vw, 3
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
     del(k) { try { localStorage.removeItem(k); } catch {} },
   };
-  let lang = ls.get("letter2028-lang") === "en" ? "en" : "zh";
+  let lang = ls.get("letter2028-lang") === "zh" ? "zh" : "en";
   const t = (k) => T[lang][k];
 
   // status lines remember their key so they re-translate on switch
