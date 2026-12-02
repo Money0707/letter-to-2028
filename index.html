@@ -691,7 +691,7 @@ h1 { font-family: var(--f-hand); font-weight: 400; font-size: clamp(2rem, 6vw, 3
       share_title: "把这封信发回给写信的人", share_make: "生成链接 + 密码", share_remake: "重新生成密码（旧的会失效）",
       share_link: "链接", share_pw: "密码", copy: "复制", copied: "已复制",
       share_note: "把链接和密码一起发给 TA。密码现在就复制下来，它不会保存在任何地方，忘了只能重新生成。",
-      gate_title: "有一封信在等你", gate_label: "输入你收到的密码", gate_ph: "密码", gate_open: "拆开我的信",
+      gate_title: "有一封信在等你", gate_label: "输入你收到的那句话", gate_ph: "比如：you got this", gate_open: "拆开我的信",
       gate_bad: "密码不对，再检查一下。", gate_early: "这封信要到 2028.01.01 才能打开。", gate_empty: "先输入密码吧。", gate_checking: "正在找你的信…",
       demo: { name: "示例", goals: ["读完 12 本书", "学会游泳", "去一个新城市"], message: "嘿，2028 年的我！\n这是一封示例信，真正的信会在 2028.01.01 出现在这里。" }
     },
@@ -737,7 +737,7 @@ h1 { font-family: var(--f-hand); font-weight: 400; font-size: clamp(2rem, 6vw, 3
       share_title: "Send this letter back to its writer", share_make: "Make link + password", share_remake: "Make a new password (the old one stops working)",
       share_link: "Link", share_pw: "Password", copy: "Copy", copied: "Copied",
       share_note: "Send both to them. Copy the password now: it isn't saved anywhere, so if you lose it you'll need to make a new one.",
-      gate_title: "A letter is waiting for you", gate_label: "Enter the password you were given", gate_ph: "password", gate_open: "Open my letter",
+      gate_title: "A letter is waiting for you", gate_label: "Type the phrase you were given", gate_ph: "e.g. you got this", gate_open: "Open my letter",
       gate_bad: "That password isn't right. Check it and try again.", gate_early: "This letter opens on Jan 1, 2028.", gate_empty: "Please enter the password first.", gate_checking: "Finding your letter…",
       demo: { name: "Sample", goals: ["read 12 books", "learn to swim", "visit a new city"], message: "Hey, me in 2028!\nThis is a sample letter. The real ones will show up here on Jan 1, 2028." }
     },
@@ -1079,9 +1079,10 @@ h1 { font-family: var(--f-hand); font-weight: 400; font-size: clamp(2rem, 6vw, 3
     $("reader-score").textContent = goals.length ? t("score")(done, goals.length) : "";
   }
   /* owner: a link + password per letter */
-  // short, happy, easy to type: a positive word + two digits, e.g. "brave-27"
-  const PW_WORDS = ["brave", "shine", "bloom", "smile", "dream", "glow", "hope", "joy", "sunny", "spark", "kind", "bold", "happy", "lucky", "star", "grow", "cheer", "bright", "proud", "peace", "magic", "rise", "sweet", "warm", "free", "gold", "hug", "yay", "wish", "dance"];
-  function newPassword() { const a = crypto.getRandomValues(new Uint32Array(2)); return PW_WORDS[a[0] % PW_WORDS.length] + "-" + String(10 + (a[1] % 90)); }
+  // the password is a short positive phrase; spaces, punctuation and case don't matter when typing it
+  const PW_PHRASES = ["you got this", "keep shining", "dream big", "be brave", "stay kind", "keep going", "you did it", "shine on", "believe in you", "proud of you", "keep growing", "you are enough", "go for it", "stay curious", "choose joy", "be bold", "never give up", "keep smiling", "the best is yet", "one step at a time", "you can do it", "bloom where you are", "make it happen", "stay golden", "you are loved", "keep dreaming", "trust yourself", "good things ahead", "you are glowing", "chase the sun"];
+  function newPassword() { const a = crypto.getRandomValues(new Uint32Array(1)); return PW_PHRASES[a[0] % PW_PHRASES.length]; }
+  const normPw = (pw) => pw.normalize("NFKC").toLowerCase().replace(/[^a-z0-9]/g, "");
   async function sha256hex(str) { const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str)); return [...new Uint8Array(h)].map((b) => b.toString(16).padStart(2, "0")).join(""); }
   function letterLink(id) { return location.origin + location.pathname + "#letter-" + id; }
   function renderShare() {
@@ -1094,7 +1095,7 @@ h1 { font-family: var(--f-hand); font-weight: 400; font-size: clamp(2rem, 6vw, 3
     const l = readerLetter; if (!l) return;
     const pw = newPassword();
     if (!testMode) {
-      try { await rpc("set_share", { p_owner_key: store.ownerKey, p_id: l.id, p_hash: await sha256hex(pw) }); }
+      try { await rpc("set_share", { p_owner_key: store.ownerKey, p_id: l.id, p_hash: await sha256hex(normPw(pw)) }); }
       catch { say($("reader-hint"), "not_saved", true); return; }
       l.shared = true;
     }
@@ -1114,7 +1115,7 @@ h1 { font-family: var(--f-hand); font-weight: 400; font-size: clamp(2rem, 6vw, 3
   const gateId = (location.hash.match(/^#letter-([0-9a-f-]{36})$/) || [])[1] || null;
   $("gate-form").addEventListener("submit", async (e) => {
     e.preventDefault();
-    const pw = $("gate-pw").value.trim().toLowerCase(), hint = $("gate-hint");
+    const pw = normPw($("gate-pw").value), hint = $("gate-hint");
     if (!pw) { say(hint, "gate_empty", true); $("gate-pw").focus(); return; }
     const btn = $("gate-open"); btn.disabled = true; say(hint, "gate_checking");
     try {
