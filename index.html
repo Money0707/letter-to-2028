@@ -81,6 +81,12 @@ h1 { font-family: var(--f-hand); font-weight: 400; font-size: clamp(2rem, 6vw, 3
 .count { font-family: var(--f-hand); font-size: 1.15rem; text-align: center; }
 .count b { color: var(--post); font-weight: 400; font-size: 1.6rem; font-variant-numeric: tabular-nums; }
 .count small { display: block; font-family: var(--f-body); font-size: .8rem; color: var(--ink-soft); }
+.posters { width: 100%; max-width: 260px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+.posters-h { margin: 0 0 6px; font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; font-weight: 700; color: var(--ink-soft); }
+.posters-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; max-height: 260px; overflow-y: auto; }
+.posters-list li { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: .9rem; }
+.posters-list .who { font-family: var(--f-hand); font-size: 1.1rem; min-width: 0; overflow-wrap: anywhere; }
+.posters-list .when { font-size: .75rem; color: var(--ink-soft); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 /* ---------- writing ---------- */
 .writer { display: grid; gap: 18px; min-width: 0; }
@@ -443,6 +449,10 @@ h1 { font-family: var(--f-hand); font-weight: 400; font-size: clamp(2rem, 6vw, 3
         <text x="120" y="211" text-anchor="middle" font-size="15" fill="#3b2a22" font-family="ZCOOL KuaiLe, cursive">2028.01.01</text>
       </svg>
       <div class="count" id="count" aria-live="polite"></div>
+      <div class="posters" id="posters" hidden>
+        <p class="posters-h" data-t="posters_h"></p>
+        <ol class="posters-list" id="posters-list"></ol>
+      </div>
     </aside>
 
     <form class="writer" id="writer" novalidate>
@@ -679,7 +689,7 @@ h1 { font-family: var(--f-hand); font-weight: 400; font-size: clamp(2rem, 6vw, 3
       score: (a, b) => `达成 ${a} / ${b}`,
       test_title: "主人测试", test_desc: "模拟现在已经是 2028.01.01，看看拆信是什么样子。测试时标记的结果不会保存。", test_on: "模拟 2028.01.01", test_off: "回到今天",
       err_server: "连不上邮筒，检查一下网络再试一次。",
-      owner_entry: "我是邮筒主人", owner_ph: "主人密钥", owner_go: "确认", owner_bad: "密钥不对。", owner_ok: "已进入主人模式。",
+      owner_entry: "我是邮筒主人", owner_ph: "主人密钥", owner_go: "确认", owner_bad: "密钥不对。", owner_ok: "已进入主人模式。", posters_h: "谁已经投了信",
       decrypt_fail: "这封信打不开，名字或密码可能和写信时不一样。",
       locked_server: "邮筒那边还没到开信时间，2028.01.01 再来吧。",
       arrived: "📬 你的信到了！2026 年的你在等你。", open_now: "现在拆开", opening: "拆信中…", test_nosave: "测试模式，不会保存",
@@ -725,7 +735,7 @@ h1 { font-family: var(--f-hand); font-weight: 400; font-size: clamp(2rem, 6vw, 3
       score: (a, b) => `${a} / ${b} done`,
       test_title: "Owner test", test_desc: "Pretend it's already Jan 1, 2028 and see what opening a letter looks like. Marks made while testing aren't saved.", test_on: "Simulate 2028.01.01", test_off: "Back to today",
       err_server: "Couldn't reach the postbox. Check your connection and try again.",
-      owner_entry: "I'm the postbox owner", owner_ph: "Owner key", owner_go: "Enter", owner_bad: "That key isn't right.", owner_ok: "Owner mode on.",
+      owner_entry: "I'm the postbox owner", owner_ph: "Owner key", owner_go: "Enter", owner_bad: "That key isn't right.", owner_ok: "Owner mode on.", posters_h: "Who has posted",
       decrypt_fail: "This letter won't open. Your name or password may differ from when you wrote it.",
       locked_server: "The postbox isn't open yet. Come back on Jan 1, 2028.",
       arrived: "📬 Your letter has arrived! The 2026 you has been waiting.", open_now: "Open it now", opening: "Opening…", test_nosave: "Test mode: not saved",
@@ -912,11 +922,32 @@ h1 { font-family: var(--f-hand); font-weight: 400; font-size: clamp(2rem, 6vw, 3
   /* ---------- postbox ---------- */
   async function refreshTotal() {
     if (!store.ownerKey) { store.isOwner = false; $("testbar").hidden = true; renderCount(); return false; }
-    try { [store.total, store.people] = await Promise.all([rpc("total_notes", { p_owner_key: store.ownerKey }), rpc("count_people", { p_owner_key: store.ownerKey })]); store.isOwner = true; }
-    catch { store.isOwner = false; store.total = null; }
+    try {
+      [store.total, store.people, store.posters] = await Promise.all([
+        rpc("total_notes", { p_owner_key: store.ownerKey }),
+        rpc("count_people", { p_owner_key: store.ownerKey }),
+        rpc("list_posters", { p_owner_key: store.ownerKey }),
+      ]);
+      store.isOwner = true;
+    }
+    catch { store.isOwner = false; store.total = null; store.posters = null; }
     $("testbar").hidden = !store.isOwner;
-    renderCount(); renderLetters();
+    renderCount(); renderLetters(); renderPosters();
     return store.isOwner;
+  }
+  // owner only: names and dates of who has posted (never what they wrote)
+  function renderPosters() {
+    const box = $("posters"), ol = $("posters-list");
+    const list = store.isOwner && Array.isArray(store.posters) ? store.posters : [];
+    box.hidden = !list.length;
+    ol.textContent = "";
+    list.forEach((p) => {
+      const li = document.createElement("li");
+      const who = document.createElement("span"); who.className = "who";
+      who.textContent = String(p.name || "?") + (p.letters > 1 ? " ×" + p.letters : "");
+      const when = document.createElement("span"); when.className = "when"; when.textContent = fmtDate(Date.parse(p.last_posted));
+      li.append(who, when); ol.append(li);
+    });
   }
   function renderCount() {
     const el = $("count");
