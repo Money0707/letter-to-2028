@@ -318,7 +318,6 @@ h1 { font-family: var(--f-hand); font-weight: 400; font-size: clamp(2rem, 6vw, 3
 @media (prefers-reduced-motion: reduce) { #cat .leg, #cat .tail, #cat .cat-body, #cat .zzz, #cat .sit-tail, #cat .sit-head { animation: none !important; } }
 .sticky input[type=password] { width: 100%; border: 0; border-bottom: 1.5px solid rgba(42,37,32,.14); background: transparent; color: var(--paper-ink); font-family: var(--f-hand); font-size: 1.5rem; line-height: 36px; padding: 0 2px; border-radius: 2px; }
 .sticky input[type=password]:focus-visible { outline: 2px solid rgba(42,37,32,.5); outline-offset: 2px; }
-.pw-note { font-size: .8rem; line-height: 1.5; opacity: .72; }
 .owner-entry { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; }
 .owner-entry input { font: inherit; font-size: .85rem; padding: 5px 10px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); width: 200px; max-width: 100%; }
 .owner-entry .small-btn { font-family: var(--f-body); font-size: .82rem; border-radius: 999px; padding: 4px 12px; cursor: pointer; border: 1.5px solid var(--ink); background: transparent; color: var(--ink); }
@@ -679,9 +678,6 @@ h1 { font-family: var(--f-hand); font-weight: 400; font-size: clamp(2rem, 6vw, 3
       yes: "做到了", half: "一半", no: "还没", did_it: "这个目标达成了吗", saved: "已记下", not_saved: "没保存上，再点一次。",
       score: (a, b) => `达成 ${a} / ${b}`,
       test_title: "主人测试", test_desc: "模拟现在已经是 2028.01.01，看看拆信是什么样子。测试时标记的结果不会保存。", test_on: "模拟 2028.01.01", test_off: "回到今天",
-      pw_label: "再设一个密码", pw_ph: "只有你知道的密码",
-      pw_note: "第一次来：随便设一个你记得住的密码。一年后用同样的名字和密码打开，才能拆信。忘了密码，信就再也打不开了。",
-      pw_empty: "写下密码再继续吧。", pw_short: "密码至少 4 个字。", checking: "正在打开邮筒…",
       err_server: "连不上邮筒，检查一下网络再试一次。",
       owner_entry: "我是邮筒主人", owner_ph: "主人密钥", owner_go: "确认", owner_bad: "密钥不对。", owner_ok: "已进入主人模式。",
       decrypt_fail: "这封信打不开，名字或密码可能和写信时不一样。",
@@ -728,9 +724,6 @@ h1 { font-family: var(--f-hand); font-weight: 400; font-size: clamp(2rem, 6vw, 3
       yes: "Done", half: "Halfway", no: "Not yet", did_it: "Did you do it?", saved: "Saved", not_saved: "Not saved. Try again.",
       score: (a, b) => `${a} / ${b} done`,
       test_title: "Owner test", test_desc: "Pretend it's already Jan 1, 2028 and see what opening a letter looks like. Marks made while testing aren't saved.", test_on: "Simulate 2028.01.01", test_off: "Back to today",
-      pw_label: "Now pick a password", pw_ph: "A password only you know",
-      pw_note: "First time here? Choose any password you'll remember. Next year you'll need the same name and password to open your letter. If you forget it, the letter can't be opened.",
-      pw_empty: "Please enter a password to continue.", pw_short: "Use at least 4 characters.", checking: "Opening the postbox…",
       err_server: "Couldn't reach the postbox. Check your connection and try again.",
       owner_entry: "I'm the postbox owner", owner_ph: "Owner key", owner_go: "Enter", owner_bad: "That key isn't right.", owner_ok: "Owner mode on.",
       decrypt_fail: "This letter won't open. Your name or password may differ from when you wrote it.",
