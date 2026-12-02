@@ -670,7 +670,7 @@ h1 { font-family: var(--f-hand); font-weight: 400; font-size: clamp(2rem, 6vw, 3
       note_local: "你还没有登录 Claude，所以现在还不能投信。登录后再打开这个链接，信会存进这个邮筒里，到 2028 年用任何设备都能拆开。",
       need_login: "请先登录 Claude 再投信，这样信才会存进邮筒，一年后才找得到。", wait: "邮筒还在打开，等一两秒再按。",
       note_err: "暂时读不到你的信，刷新一下试试。", loading: "邮筒正在打开…",
-      count_total: (n, m) => [["邮筒里一共有 ", n, " 封信"], `其中 ${m} 封是你的`],
+      count_total: (n, m, ppl) => [["邮筒里一共有 ", n, " 封信"], `来自 ${ppl} 个人 · 其中 ${m} 封是在这台设备上投的`],
       count_mine: (m) => [["邮筒里有 ", m, " 封是你的"], ""],
       empty: "你还没有投过信。写好第一张便利贴，它会在这里等你到 2028 年。",
       posted_on: (d) => d + " 投递", ready: "时间到了，可以拆信了", left: (d) => `${d} 开启 · 还有 ${d2(d)} 天`,
@@ -716,7 +716,7 @@ h1 { font-family: var(--f-hand); font-weight: 400; font-size: clamp(2rem, 6vw, 3
       note_local: "You're not signed in to Claude, so you can't post a letter yet. Sign in and open this link again; your letter will go into this postbox and you can open it from any device in 2028.",
       need_login: "Please sign in to Claude before posting, so your letter is kept in the postbox and you can find it next year.", wait: "The postbox is still opening. Try again in a second.",
       note_err: "Couldn't load your letters. Try refreshing.", loading: "Opening the postbox…",
-      count_total: (n, m) => [["", n, n === 1 ? " letter in the postbox" : " letters in the postbox"], `${m} of them ${m === 1 ? "is" : "are"} yours`],
+      count_total: (n, m, ppl) => [["", n, n === 1 ? " letter in the postbox" : " letters in the postbox"], `from ${ppl} ${ppl === 1 ? "person" : "people"} · ${m} posted from this device`],
       count_mine: (m) => [["", m, m === 1 ? " letter in the postbox is yours" : " letters in the postbox are yours"], ""],
       empty: "No letters yet. Write your first sticky note and it will wait here until 2028.",
       posted_on: (d) => "Posted " + d, ready: "It's time. You can open it now.", left: (d) => `Opens ${d} · ${d2(d)} days to go`,
@@ -912,7 +912,7 @@ h1 { font-family: var(--f-hand); font-weight: 400; font-size: clamp(2rem, 6vw, 3
   /* ---------- postbox ---------- */
   async function refreshTotal() {
     if (!store.ownerKey) { store.isOwner = false; $("testbar").hidden = true; renderCount(); return false; }
-    try { store.total = await rpc("total_notes", { p_owner_key: store.ownerKey }); store.isOwner = true; }
+    try { [store.total, store.people] = await Promise.all([rpc("total_notes", { p_owner_key: store.ownerKey }), rpc("count_people", { p_owner_key: store.ownerKey })]); store.isOwner = true; }
     catch { store.isOwner = false; store.total = null; }
     $("testbar").hidden = !store.isOwner;
     renderCount(); renderLetters();
@@ -924,7 +924,7 @@ h1 { font-family: var(--f-hand); font-weight: 400; font-size: clamp(2rem, 6vw, 3
     if (store.mode === "pending") { el.textContent = t("loading"); return; }
     const mine = store.letters.length;
     const owner = store.isOwner && store.total != null;
-    const [[pre, n, post], sub] = owner ? t("count_total")(Math.max(store.total, mine), mine) : t("count_mine")(mine);
+    const [[pre, n, post], sub] = owner ? t("count_total")(Math.max(store.total, mine), mine, store.people || 0) : t("count_mine")(mine);
     const b = document.createElement("b"); b.textContent = n;
     el.append(pre, b, post);
     if (sub) { const s = document.createElement("small"); s.textContent = sub; el.append(s); }
@@ -934,7 +934,7 @@ h1 { font-family: var(--f-hand); font-weight: 400; font-size: clamp(2rem, 6vw, 3
     const letter = { id: res.id, createdAt: Date.parse(res.created_at), paper: note.paper, openAt: OPEN_AT };
     store.letters = [letter, ...store.letters];
     ls.set(MY_KEY, store.letters.map(({ id, createdAt, paper }) => ({ id, createdAt, paper })));
-    if (store.isOwner && store.total != null) store.total += 1;
+    if (store.isOwner) refreshTotal();
     renderLetters();
     return letter;
   }
