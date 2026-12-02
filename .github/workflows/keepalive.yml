@@ -14,10 +14,10 @@ jobs:
     steps:
       - name: Ping Supabase
         run: |
-          curl -fsS -X POST "https://wvscnvkzxfdakmalibow.supabase.co/rest/v1/rpc/my_letters" \
+          curl -fsS -X POST "https://wvscnvkzxfdakmalibow.supabase.co/rest/v1/rpc/ping" \
             -H "apikey: sb_publishable_HRg-Pv0MBPVAt_OMp7TckQ_am1aUXjw" \
             -H "Content-Type: application/json" \
-            -d '{"p_lookup":"0000000000000000000000000000000000000000000000000000000000000000"}'
+            -d "{}"
       - uses: actions/checkout@v4
       - name: Monthly heartbeat commit
         run: |

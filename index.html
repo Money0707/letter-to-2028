@@ -322,6 +322,20 @@ h1 { font-family: var(--f-hand); font-weight: 400; font-size: clamp(2rem, 6vw, 3
 .owner-entry { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; }
 .owner-entry input { font: inherit; font-size: .85rem; padding: 5px 10px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); width: 200px; max-width: 100%; }
 .owner-entry .small-btn { font-family: var(--f-body); font-size: .82rem; border-radius: 999px; padding: 4px 12px; cursor: pointer; border: 1.5px solid var(--ink); background: transparent; color: var(--ink); }
+.reader-nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-family: var(--f-hand); font-size: 1.1rem; }
+.reader-nav button { font-family: var(--f-hand); font-size: 1.05rem; border: 1.5px solid var(--paper-ink); background: transparent; color: var(--paper-ink); border-radius: 999px; padding: 3px 14px; cursor: pointer; }
+.reader-nav button:disabled { opacity: .3; cursor: default; }
+.reader-nav button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.share { border-top: 1.5px dashed rgba(42,37,32,.25); padding-top: 14px; display: grid; gap: 8px; }
+.share[hidden], #share-out[hidden] { display: none !important; }
+.share .field-title { margin: 0; }
+#share-out { display: grid; gap: 8px; }
+.share-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.share-row > span { font-family: var(--f-hand); font-size: 1.05rem; min-width: 5.5em; }
+.share-row code { flex: 1; min-width: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .85rem; background: rgba(255,255,255,.5); padding: 4px 8px; border-radius: 4px; overflow-wrap: anywhere; }
+.share-row .copy { font-family: var(--f-body); font-size: .8rem; border: 1.5px solid var(--paper-ink); background: transparent; color: var(--paper-ink); border-radius: 999px; padding: 2px 12px; cursor: pointer; }
+.share-row .copy:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.share small { font-size: .8rem; line-height: 1.5; opacity: .75; }
 /* ---------- welcome + language switch ---------- */
 .welcome { min-height: 100%; display: grid; place-items: center; padding-block: 64px 48px; }
 .welcome[hidden], .main[hidden] { display: none !important; }
@@ -371,15 +385,35 @@ h1 { font-family: var(--f-hand); font-weight: 400; font-size: clamp(2rem, 6vw, 3
     <h1 id="welcome-h" data-t="title"></h1>
     <div class="sticky name-note">
       <label for="name-input" data-t="name_label"></label>
-      <input type="text" id="name-input" maxlength="30" autocomplete="username" data-tp="name_ph">
-      <label for="pw-input" data-t="pw_label"></label>
-      <input type="password" id="pw-input" maxlength="64" autocomplete="current-password" data-tp="pw_ph">
-      <small class="pw-note" data-t="pw_note"></small>
+      <input type="text" id="name-input" maxlength="30" autocomplete="nickname" data-tp="name_ph">
     </div>
     <div class="actions">
       <button class="submit" type="submit" id="continue" data-t="continue"></button>
     </div>
     <span class="hint" id="name-hint" aria-live="polite"></span>
+  </form>
+</section>
+
+<!-- ============ a friend opening their own letter ============ -->
+<section class="welcome wrap" id="gate" hidden aria-labelledby="gate-h">
+  <form class="welcome-card" id="gate-form" novalidate>
+    <svg class="postbox" viewBox="0 0 240 340" aria-hidden="true">
+      <ellipse cx="120" cy="330" rx="92" ry="8" fill="rgba(0,0,0,.15)"/>
+      <rect x="58" y="270" width="124" height="58" rx="4" fill="#3c4247"/>
+      <path d="M40 110 Q40 22 120 22 Q200 22 200 110 L200 282 Q200 292 190 292 L50 292 Q40 292 40 282 Z" fill="var(--post)"/>
+      <rect x="32" y="102" width="176" height="14" rx="4" fill="var(--post-deep)"/>
+      <rect x="64" y="132" width="112" height="12" rx="3" fill="#160a07"/>
+      <rect x="84" y="62" width="72" height="24" rx="3" fill="var(--brass)"/>
+      <text x="120" y="80" text-anchor="middle" font-family="Caveat, cursive" font-size="20" font-weight="700" fill="#3a2c0d">2028</text>
+    </svg>
+    <div class="eyebrow">Dear me, see you in 2028</div>
+    <h1 id="gate-h" data-t="gate_title"></h1>
+    <div class="sticky name-note">
+      <label for="gate-pw" data-t="gate_label"></label>
+      <input type="text" id="gate-pw" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" data-tp="gate_ph">
+    </div>
+    <div class="actions"><button class="submit" type="submit" id="gate-open" data-t="gate_open"></button></div>
+    <span class="hint" id="gate-hint" aria-live="polite"></span>
   </form>
 </section>
 
@@ -511,6 +545,16 @@ h1 { font-family: var(--f-hand); font-weight: 400; font-size: clamp(2rem, 6vw, 3
     </div>
     <p class="msg" id="reader-msg"></p>
     <div class="sign" id="reader-sign"></div>
+    <div class="share" id="share" hidden>
+      <p class="field-title" data-t="share_title"></p>
+      <button type="button" class="add-goal" id="share-make"></button>
+      <div id="share-out" hidden>
+        <div class="share-row"><span data-t="share_link"></span><code id="share-link"></code><button type="button" class="copy" data-copy="share-link" data-t="copy"></button></div>
+        <div class="share-row"><span data-t="share_pw"></span><code id="share-pw"></code><button type="button" class="copy" data-copy="share-pw" data-t="copy"></button></div>
+        <small data-t="share_note"></small>
+      </div>
+    </div>
+    <div class="reader-nav" id="reader-nav" hidden><button type="button" id="reader-prev" data-t="prev"></button><span id="reader-pos"></span><button type="button" id="reader-next" data-t="next"></button></div>
     <div class="actions"><button type="button" class="add-goal" id="reader-close" data-t="close"></button><span class="hint" id="reader-hint"></span></div>
   </div>
 </div>
@@ -642,7 +686,18 @@ h1 { font-family: var(--f-hand); font-weight: 400; font-size: clamp(2rem, 6vw, 3
       owner_entry: "我是邮筒主人", owner_ph: "主人密钥", owner_go: "确认", owner_bad: "密钥不对。", owner_ok: "已进入主人模式。",
       decrypt_fail: "这封信打不开，名字或密码可能和写信时不一样。",
       locked_server: "邮筒那边还没到开信时间，2028.01.01 再来吧。",
-      arrived: "📬 你的信到了！2026 年的你在等你。", open_now: "现在拆开", opening: "拆信中…", test_nosave: "测试模式，不会保存"
+      arrived: "📬 你的信到了！2026 年的你在等你。", open_now: "现在拆开", opening: "拆信中…", test_nosave: "测试模式，不会保存",
+      test_desc: "用一封示例信看看拆信是什么样子。真正的信会一直封着，到 2028.01.01 才能打开。",
+      arrived: "📬 2028 到了！可以拆开大家的信了。", open_now: "拆开所有的信",
+      note_db: "你的信已经封进邮筒。2028 年 1 月 1 日，邮筒主人会把大家的信一起拆开。这里只显示在这台设备上投的信。",
+      ready: "等邮筒主人来拆信", change_name: "换个名字",
+      prev: "← 上一封", next: "下一封 →", empty_all: "邮筒里还没有信。", err_server: "连不上邮筒，检查一下网络再试一次。",
+      share_title: "把这封信发回给写信的人", share_make: "生成链接 + 密码", share_remake: "重新生成密码（旧的会失效）",
+      share_link: "链接", share_pw: "密码", copy: "复制", copied: "已复制",
+      share_note: "把链接和密码一起发给 TA。密码现在就复制下来，它不会保存在任何地方，忘了只能重新生成。",
+      gate_title: "有一封信在等你", gate_label: "输入你收到的密码", gate_ph: "密码", gate_open: "拆开我的信",
+      gate_bad: "密码不对，再检查一下。", gate_early: "这封信要到 2028.01.01 才能打开。", gate_empty: "先输入密码吧。", gate_checking: "正在找你的信…",
+      demo: { name: "示例", goals: ["读完 12 本书", "学会游泳", "去一个新城市"], message: "嘿，2028 年的我！\n这是一封示例信，真正的信会在 2028.01.01 出现在这里。" }
     },
     en: {
       title: "A letter to me in 2028", name_label: "First, what's your name?", name_ph: "Your name", continue: "Continue →",
@@ -680,7 +735,18 @@ h1 { font-family: var(--f-hand); font-weight: 400; font-size: clamp(2rem, 6vw, 3
       owner_entry: "I'm the postbox owner", owner_ph: "Owner key", owner_go: "Enter", owner_bad: "That key isn't right.", owner_ok: "Owner mode on.",
       decrypt_fail: "This letter won't open. Your name or password may differ from when you wrote it.",
       locked_server: "The postbox isn't open yet. Come back on Jan 1, 2028.",
-      arrived: "📬 Your letter has arrived! The 2026 you has been waiting.", open_now: "Open it now", opening: "Opening…", test_nosave: "Test mode: not saved"
+      arrived: "📬 Your letter has arrived! The 2026 you has been waiting.", open_now: "Open it now", opening: "Opening…", test_nosave: "Test mode: not saved",
+      test_desc: "See what opening looks like with a sample letter. Real letters stay sealed until Jan 1, 2028.",
+      arrived: "📬 It's 2028! Time to open everyone's letters.", open_now: "Open all letters",
+      note_db: "Your letter is sealed in the postbox. On Jan 1, 2028 the postbox owner will open everyone's letters together. This list only shows letters posted from this device.",
+      ready: "Waiting for the postbox owner to open it", change_name: "Change name",
+      prev: "← Prev", next: "Next →", empty_all: "The postbox is empty.", err_server: "Couldn't reach the postbox. Check your connection and try again.",
+      share_title: "Send this letter back to its writer", share_make: "Make link + password", share_remake: "Make a new password (the old one stops working)",
+      share_link: "Link", share_pw: "Password", copy: "Copy", copied: "Copied",
+      share_note: "Send both to them. Copy the password now: it isn't saved anywhere, so if you lose it you'll need to make a new one.",
+      gate_title: "A letter is waiting for you", gate_label: "Enter the password you were given", gate_ph: "password", gate_open: "Open my letter",
+      gate_bad: "That password isn't right. Check it and try again.", gate_early: "This letter opens on Jan 1, 2028.", gate_empty: "Please enter the password first.", gate_checking: "Finding your letter…",
+      demo: { name: "Sample", goals: ["read 12 books", "learn to swim", "visit a new city"], message: "Hey, me in 2028!\nThis is a sample letter. The real ones will show up here on Jan 1, 2028." }
     },
   };
   let testMode = false;
@@ -734,7 +800,8 @@ h1 { font-family: var(--f-hand); font-weight: 400; font-size: clamp(2rem, 6vw, 3
   function fmtDate(ms) { const d = new Date(ms); return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")}`; }
 
   /* ---------- state ---------- */
-  const store = { mode: "pending", isOwner: false, letters: [], total: null, name: "", lookup: null, password: null, ownerKey: ls.get("letter2028-owner") };
+  const MY_KEY = "letter2028-posted"; // letters posted from this device: [{id, createdAt, paper}]
+  const store = { mode: "pending", isOwner: false, letters: ls.get(MY_KEY) || [], total: null, name: "", ownerKey: ls.get("letter2028-owner") };
 
   /* ---------- postbox server (Supabase) ---------- */
   const SB_URL = "https://wvscnvkzxfdakmalibow.supabase.co";
@@ -747,58 +814,28 @@ h1 { font-family: var(--f-hand); font-weight: 400; font-size: clamp(2rem, 6vw, 3
     return data;
   }
 
-  /* ---------- sealing: everything is encrypted with the writer's password, in this browser ---------- */
-  const enc = new TextEncoder(), dec = new TextDecoder();
-  const b64 = (buf) => { const a = new Uint8Array(buf); let s = ""; for (let i = 0; i < a.length; i++) s += String.fromCharCode(a[i]); return btoa(s); };
-  const unb64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
-  const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
-  const normName = (n) => n.normalize("NFKC").trim().toLowerCase().replace(/\s+/g, " ");
-  async function pbkdf2(password, salt) {
-    const base = await crypto.subtle.importKey("raw", enc.encode(password), "PBKDF2", false, ["deriveBits"]);
-    return crypto.subtle.deriveBits({ name: "PBKDF2", salt, iterations: 210000, hash: "SHA-256" }, base, 256);
-  }
-  async function lookupFor(name, pw) { return hex(await pbkdf2(pw, enc.encode("letter2028|" + normName(name)))); }
-  async function aesKey(pw, salt) { return crypto.subtle.importKey("raw", await pbkdf2(pw, salt), "AES-GCM", false, ["encrypt", "decrypt"]); }
-  async function sealUp(obj, pw) {
-    const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
-    const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await aesKey(pw, salt), enc.encode(JSON.stringify(obj)));
-    return { cipher: b64(ct), iv: b64(iv), salt: b64(salt) };
-  }
-  async function unseal(l, pw) {
-    const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(l.iv) }, await aesKey(pw, unb64(l.salt)), unb64(l.cipher));
-    return JSON.parse(dec.decode(pt));
-  }
-
-  /* ---------- welcome: name + password ---------- */
+  /* ---------- welcome: name ---------- */
   function showMain() {
     $("hello-name").textContent = store.name;
     $("signature").placeholder = store.name || t("sign_ph");
     $("welcome").hidden = true; $("main").hidden = false;
+    store.mode = "ready";
+    say($("store-note"), "note_db");
+    renderLetters(); refreshTotal();
     window.scrollTo(0, 0);
   }
-  $("name-form").addEventListener("submit", async (e) => {
+  $("name-form").addEventListener("submit", (e) => {
     e.preventDefault();
-    const name = $("name-input").value.trim(), pw = $("pw-input").value;
-    const hint = $("name-hint");
-    if (!name) { say(hint, "name_empty", true); $("name-input").focus(); return; }
-    if (!pw) { say(hint, "pw_empty", true); $("pw-input").focus(); return; }
-    if (pw.length < 4) { say(hint, "pw_short", true); $("pw-input").focus(); return; }
-    const btn = $("continue"); btn.disabled = true; say(hint, "checking");
-    try {
-      store.name = name; store.password = pw;
-      store.lookup = await lookupFor(name, pw);
-      await loadLetters();
-      ls.set("letter2027-name", name);
-      say(hint, "");
-      $("pw-input").value = "";
-      showMain();
-    } catch { say(hint, "err_server", true); store.password = null; store.lookup = null; }
-    finally { btn.disabled = false; }
+    const name = $("name-input").value.trim();
+    if (!name) { say($("name-hint"), "name_empty", true); $("name-input").focus(); return; }
+    say($("name-hint"), "");
+    store.name = name;
+    ls.set("letter2027-name", name);
+    showMain();
   });
   $("change-name").addEventListener("click", () => {
-    store.password = null; store.lookup = null; store.letters = []; store.mode = "pending";
-    $("name-input").value = store.name; $("pw-input").value = ""; say($("name-hint"), "");
-    $("main").hidden = true; $("welcome").hidden = false; $("pw-input").focus();
+    $("name-input").value = store.name; say($("name-hint"), "");
+    $("main").hidden = true; $("welcome").hidden = false; $("name-input").focus();
   });
 
   /* ---------- the note being written ---------- */
@@ -879,26 +916,13 @@ h1 { font-family: var(--f-hand); font-weight: 400; font-size: clamp(2rem, 6vw, 3
     ls.del("letter2027-draft");
   }
 
-  /* ---------- letters from the postbox ---------- */
-  async function loadLetters() {
-    const rows = await rpc("my_letters", { p_lookup: store.lookup, p_owner_key: store.ownerKey || null });
-    store.letters = (rows || []).map((r) => ({
-      id: r.id, createdAt: Date.parse(r.created_at), openAt: OPEN_AT,
-      openedAt: r.opened_at ? Date.parse(r.opened_at) : null,
-      results: Array.isArray(r.results) ? r.results : [], paper: r.paper,
-      cipher: r.cipher, iv: r.iv, salt: r.salt, content: null,
-    }));
-    store.mode = "db";
-    say($("store-note"), "note_db");
-    renderLetters();
-    refreshTotal();
-  }
+  /* ---------- postbox ---------- */
   async function refreshTotal() {
     if (!store.ownerKey) { store.isOwner = false; $("testbar").hidden = true; renderCount(); return false; }
-    try { store.total = await rpc("total_letters", { p_owner_key: store.ownerKey }); store.isOwner = true; }
+    try { store.total = await rpc("total_notes", { p_owner_key: store.ownerKey }); store.isOwner = true; }
     catch { store.isOwner = false; store.total = null; }
     $("testbar").hidden = !store.isOwner;
-    renderCount();
+    renderCount(); renderLetters();
     return store.isOwner;
   }
   function renderCount() {
@@ -913,16 +937,14 @@ h1 { font-family: var(--f-hand); font-weight: 400; font-size: clamp(2rem, 6vw, 3
     if (sub) { const s = document.createElement("small"); s.textContent = sub; el.append(s); }
   }
   async function saveLetter(note) {
-    const content = { ...note, name: store.name };
-    const sealed = await sealUp(content, store.password);
-    const res = await rpc("post_letter", { p_lookup: store.lookup, p_cipher: sealed.cipher, p_iv: sealed.iv, p_salt: sealed.salt, p_paper: note.paper });
-    const letter = { id: res.id, createdAt: Date.parse(res.created_at), openAt: OPEN_AT, openedAt: null, results: [], paper: note.paper, ...sealed, content };
+    const res = await rpc("post_note", { p_name: store.name, p_paper: note.paper, p_content: { goals: note.goals, message: note.message, signature: note.signature } });
+    const letter = { id: res.id, createdAt: Date.parse(res.created_at), paper: note.paper, openAt: OPEN_AT };
     store.letters = [letter, ...store.letters];
+    ls.set(MY_KEY, store.letters.map(({ id, createdAt, paper }) => ({ id, createdAt, paper })));
     if (store.isOwner && store.total != null) store.total += 1;
     renderLetters();
     return letter;
   }
-  async function saveVerdict(l) { await rpc("save_results", { p_lookup: store.lookup, p_id: l.id, p_results: l.results }); }
 
   /* owner entry */
   $("owner-btn").addEventListener("click", () => { $("owner-fields").hidden = false; $("owner-btn").hidden = true; $("owner-key").focus(); });
@@ -930,11 +952,8 @@ h1 { font-family: var(--f-hand); font-weight: 400; font-size: clamp(2rem, 6vw, 3
     e.preventDefault();
     const key = $("owner-key").value.trim(); if (!key) return;
     store.ownerKey = key;
-    if (await refreshTotal()) {
-      ls.set("letter2028-owner", key);
-      say($("owner-hint"), "owner_ok"); $("owner-fields").hidden = true;
-      loadLetters().catch(() => {});
-    } else { store.ownerKey = null; say($("owner-hint"), "owner_bad", true); }
+    if (await refreshTotal()) { ls.set("letter2028-owner", key); say($("owner-hint"), "owner_ok"); $("owner-fields").hidden = true; }
+    else { store.ownerKey = null; say($("owner-hint"), "owner_bad", true); }
   });
 
   /* ---------- sealed letters: dates only ---------- */
@@ -943,64 +962,69 @@ h1 { font-family: var(--f-hand); font-weight: 400; font-size: clamp(2rem, 6vw, 3
     const list = [...store.letters].sort((a, b) => b.createdAt - a.createdAt);
     wrap.textContent = "";
     renderCount();
-    const waiting = list.filter((l) => clock() >= (l.openAt || OPEN_AT) && !l.openedAt && !l.results.some(Boolean));
-    $("arrival").hidden = !waiting.length;
-    arrivalLetter = waiting[waiting.length - 1] || null;
+    $("arrival").hidden = !(store.isOwner && clock() >= OPEN_AT);
     if (!list.length) {
       const e = document.createElement("div"); e.className = "empty"; e.textContent = t("empty");
       wrap.append(e); return;
     }
     const now = clock();
     list.forEach((l, i) => {
-      const openAt = l.openAt || OPEN_AT;
       const env = document.createElement("article");
       env.className = "env";
       paintPaper(env, l.paper);
       env.style.setProperty("--r", ((i % 3) - 1) * 1.4 + "deg");
-      const ready = now >= openAt;
-      const pct = Math.min(100, Math.max(2, ((now - l.createdAt) / (openAt - l.createdAt)) * 100));
-      const seal = document.createElement("div"); seal.className = "seal"; seal.textContent = ready ? "open" : "2028";
+      const ready = now >= OPEN_AT;
+      const pct = Math.min(100, Math.max(2, ((now - l.createdAt) / (OPEN_AT - l.createdAt)) * 100));
+      const seal = document.createElement("div"); seal.className = "seal"; seal.textContent = "2028";
       const sd = document.createElement("div"); sd.className = "stamp-date"; sd.textContent = "sealed ✉";
       const oo = document.createElement("div"); oo.className = "open-on"; oo.textContent = t("posted_on")(fmtDate(l.createdAt));
       const left = document.createElement("div"); left.className = "left";
-      left.textContent = ready ? t("ready") : t("left")(fmtDate(openAt));
+      left.textContent = ready ? t("ready") : t("left")(fmtDate(OPEN_AT));
       const bar = document.createElement("div"); bar.className = "bar"; const fill = document.createElement("i"); fill.style.width = pct + "%"; bar.append(fill);
       env.append(seal, sd, oo, left, bar);
-      if (ready) {
-        env.classList.add("ready");
-        const b = document.createElement("button"); b.type = "button";
-        b.textContent = l.results.some(Boolean) ? t("read_again") : t("open");
-        b.addEventListener("click", () => openReader(l));
-        env.append(b);
-      }
       env.setAttribute("aria-label", t("letter_label")(fmtDate(l.createdAt)));
       wrap.append(env);
     });
   }
 
-  /* ---------- reading a letter, from 2028 ---------- */
-  let readerLetter = null, lastFocus = null;
-  let arrivalLetter = null;
-  async function openReader(l) {
-    if (clock() < OPEN_AT) return;
+  /* ---------- the owner opens every letter, from 2028 ---------- */
+  let reading = [], readIdx = 0, readerLetter = null, lastFocus = null, readerMode = "owner", friendPw = null;
+  async function openAll() {
     lastFocus = document.activeElement;
-    try {
-      if (!l.cipher) { await loadLetters(); l = store.letters.find((x) => x.id === l.id) || l; }
-      if (!l.cipher) { say($("store-note"), "locked_server", true); return; }
-      if (!l.content) l.content = await unseal(l, store.password);
-    } catch { say($("store-note"), "decrypt_fail", true); return; }
-    readerLetter = testMode ? JSON.parse(JSON.stringify(l)) : l;
-    say($("reader-hint"), testMode ? "test_nosave" : "");
-    fillReader();
-    const firstTime = !l.openedAt;
-    if (!testMode && firstTime) {
-      l.openedAt = Date.now();
-      rpc("mark_opened", { p_lookup: store.lookup, p_id: l.id }).catch(() => {});
+    let rows;
+    if (testMode) {
+      const d = t("demo");
+      rows = [{ id: "demo", name: d.name, paper: "mint", content: { goals: d.goals, message: d.message, signature: d.name }, results: [], created_at: new Date().toISOString() }];
+    } else {
+      try { rows = await rpc("open_all", { p_owner_key: store.ownerKey }); }
+      catch (err) { say($("store-note"), err && err.code === "too_early" ? "locked_server" : "err_server", true); return; }
     }
+    if (!rows || !rows.length) { say($("store-note"), "empty_all", true); return; }
+    reading = rows.map(toLetter);
+    readIdx = 0; readerMode = "owner";
+    say($("reader-hint"), testMode ? "test_nosave" : "");
+    showLetter();
     $("reader").hidden = false;
-    if (reduce || (!firstTime && !testMode)) { showSticky(false); return; }
-    playOpening(l);
+    if (reduce) { showSticky(false); return; }
+    playOpening(reading[0]);
   }
+  function toLetter(r) { return { id: r.id, name: r.name, paper: r.paper, content: r.content || {}, results: Array.isArray(r.results) ? r.results : [], createdAt: Date.parse(r.created_at), shared: !!r.shared }; }
+  function showLetter() {
+    readerLetter = reading[readIdx];
+    $("reader-nav").hidden = reading.length < 2;
+    $("reader-pos").textContent = `${readIdx + 1} / ${reading.length}`;
+    $("reader-prev").disabled = readIdx === 0;
+    $("reader-next").disabled = readIdx === reading.length - 1;
+    fillReader();
+    renderShare();
+  }
+  function step(d) {
+    const n = readIdx + d; if (n < 0 || n >= reading.length) return;
+    readIdx = n; showLetter();
+    if (!reduce) $("reader-sticky").animate([{ opacity: 0, transform: `translateX(${d * 40}px) rotate(${d * 2}deg)` }, { opacity: 1, transform: "none" }], { duration: 300, easing: "ease-out" });
+  }
+  $("reader-prev").addEventListener("click", () => step(-1));
+  $("reader-next").addEventListener("click", () => step(1));
   function showSticky(animate) {
     $("opening").hidden = true;
     const st = $("reader-sticky"); st.hidden = false;
@@ -1026,18 +1050,18 @@ h1 { font-family: var(--f-hand); font-weight: 400; font-size: clamp(2rem, 6vw, 3
   function fillReader() {
     const l = readerLetter, c = l.content || {};
     paintPaper($("reader-sticky"), l.paper);
-    $("reader-from").textContent = "From: " + (c.name || "me") + ", " + fmtDate(l.createdAt);
+    $("reader-from").textContent = "From: " + (l.name || "?") + ", " + fmtDate(l.createdAt);
     $("reader-msg").textContent = c.message || "";
-    $("reader-sign").textContent = "—— " + (c.signature || c.name || "me") + " · " + fmtDate(l.createdAt);
+    $("reader-sign").textContent = "—— " + (c.signature || l.name || "") + " · " + fmtDate(l.createdAt);
     renderReaderGoals();
   }
   function renderReaderGoals() {
     const l = readerLetter, ol = $("reader-goals");
-    const goals = (l.content && l.content.goals) || [];
+    const goals = Array.isArray(l.content.goals) ? l.content.goals : [];
     ol.textContent = "";
     goals.forEach((text, i) => {
       const li = document.createElement("li");
-      const tx = document.createElement("span"); tx.className = "gt"; tx.textContent = (i + 1) + ". " + text;
+      const tx = document.createElement("span"); tx.className = "gt"; tx.textContent = (i + 1) + ". " + String(text);
       const v = document.createElement("div"); v.className = "verdict"; v.setAttribute("role", "group"); v.setAttribute("aria-label", t("did_it"));
       ["yes", "half", "no"].forEach((val) => {
         const b = document.createElement("button"); b.type = "button"; b.textContent = t(val);
@@ -1047,7 +1071,11 @@ h1 { font-family: var(--f-hand); font-weight: 400; font-size: clamp(2rem, 6vw, 3
           l.results = goals.map((_, j) => j === i ? (prev[j] === val ? null : val) : (prev[j] || null));
           renderReaderGoals();
           if (testMode) { say($("reader-hint"), "test_nosave"); return; }
-          try { await saveVerdict(l); say($("reader-hint"), "saved"); }
+          try {
+            if (readerMode === "friend") await rpc("save_shared_results", { p_id: l.id, p_password: friendPw, p_results: l.results });
+            else await rpc("save_note_results", { p_owner_key: store.ownerKey, p_id: l.id, p_results: l.results });
+            say($("reader-hint"), "saved");
+          }
           catch { l.results = prev; renderReaderGoals(); say($("reader-hint"), "not_saved", true); }
         });
         v.append(b);
@@ -1057,16 +1085,71 @@ h1 { font-family: var(--f-hand); font-weight: 400; font-size: clamp(2rem, 6vw, 3
     const done = goals.filter((_, i) => l.results[i] === "yes").length;
     $("reader-score").textContent = goals.length ? t("score")(done, goals.length) : "";
   }
-  function closeReader() { $("reader").hidden = true; $("opening").hidden = true; $("reader-sticky").hidden = false; readerLetter = null; renderLetters(); lastFocus && lastFocus.focus && lastFocus.focus(); }
+  /* owner: a link + password per letter */
+  const PW_CHARS = "abcdefghjkmnpqrstuvwxyz23456789";
+  function newPassword() { const a = crypto.getRandomValues(new Uint8Array(8)); return [...a].map((n) => PW_CHARS[n % PW_CHARS.length]).join(""); }
+  async function sha256hex(str) { const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str)); return [...new Uint8Array(h)].map((b) => b.toString(16).padStart(2, "0")).join(""); }
+  function letterLink(id) { return location.origin + location.pathname + "#letter-" + id; }
+  function renderShare() {
+    const l = readerLetter;
+    $("share").hidden = readerMode !== "owner";
+    $("share-out").hidden = true;
+    const b = $("share-make"); b.dataset.t = l && l.shared ? "share_remake" : "share_make"; b.textContent = t(b.dataset.t);
+  }
+  $("share-make").addEventListener("click", async () => {
+    const l = readerLetter; if (!l) return;
+    const pw = newPassword();
+    if (!testMode) {
+      try { await rpc("set_share", { p_owner_key: store.ownerKey, p_id: l.id, p_hash: await sha256hex(pw) }); }
+      catch { say($("reader-hint"), "not_saved", true); return; }
+      l.shared = true;
+    }
+    $("share-link").textContent = letterLink(l.id);
+    $("share-pw").textContent = pw;
+    $("share-out").hidden = false;
+    const b = $("share-make"); b.dataset.t = "share_remake"; b.textContent = t("share_remake");
+    say($("reader-hint"), testMode ? "test_nosave" : "");
+  });
+  document.querySelectorAll(".copy").forEach((btn) => btn.addEventListener("click", async () => {
+    const el = $(btn.dataset.copy);
+    try { await navigator.clipboard.writeText(el.textContent); btn.textContent = t("copied"); setTimeout(() => { btn.textContent = t("copy"); }, 1500); }
+    catch { const rg = document.createRange(); rg.selectNodeContents(el); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(rg); }
+  }));
+
+  /* friend: open their own letter from a link */
+  const gateId = (location.hash.match(/^#letter-([0-9a-f-]{36})$/) || [])[1] || null;
+  $("gate-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const pw = $("gate-pw").value.trim().toLowerCase(), hint = $("gate-hint");
+    if (!pw) { say(hint, "gate_empty", true); $("gate-pw").focus(); return; }
+    const btn = $("gate-open"); btn.disabled = true; say(hint, "gate_checking");
+    try {
+      const rows = await rpc("read_note", { p_id: gateId, p_password: pw });
+      if (!rows || !rows.length) { say(hint, "gate_bad", true); return; }
+      say(hint, "");
+      friendPw = pw; readerMode = "friend"; lastFocus = btn;
+      reading = rows.map(toLetter); readIdx = 0;
+      say($("reader-hint"), "");
+      showLetter();
+      $("reader").hidden = false;
+      if (reduce) showSticky(false); else playOpening(reading[0]);
+    } catch (err) { say(hint, err && err.code === "too_early" ? "gate_early" : "err_server", true); }
+    finally { btn.disabled = false; }
+  });
+
+  function closeReader() { $("reader").hidden = true; $("opening").hidden = true; $("reader-sticky").hidden = false; readerLetter = null; reading = []; renderLetters(); lastFocus && lastFocus.focus && lastFocus.focus(); }
   $("reader-close").addEventListener("click", closeReader);
   $("test-toggle").addEventListener("click", () => {
     testMode = !testMode;
     const b = $("test-toggle"); b.setAttribute("aria-pressed", String(testMode)); b.dataset.t = testMode ? "test_off" : "test_on"; b.textContent = t(b.dataset.t);
     renderLetters();
-    if (testMode) document.querySelector(".letters-sec").scrollIntoView({ behavior: "smooth", block: "start" });
   });
-  $("arrival-open").addEventListener("click", () => { if (arrivalLetter) openReader(arrivalLetter); });
+  $("arrival-open").addEventListener("click", openAll);
   $("reader").addEventListener("click", (e) => { if (e.target === $("reader")) closeReader(); });
+  document.addEventListener("keydown", (e) => {
+    if ($("reader").hidden || $("reader-sticky").hidden) return;
+    if (e.key === "ArrowLeft") step(-1); else if (e.key === "ArrowRight") step(1);
+  });
 
   /* ---------- the drop: first person ---------- */
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1140,7 +1223,7 @@ h1 { font-family: var(--f-hand); font-weight: 400; font-size: clamp(2rem, 6vw, 3
     e.preventDefault();
     const note = readNote();
     const hint = $("hint");
-    if (store.mode !== "db") { say(hint, store.mode === "pending" ? "wait" : "need_login", true); return; }
+    if (!store.name) { say(hint, "wait", true); return; }
     if (!note.goals.length) { say(hint, "need_goal", true); goalsEl.querySelector("input").focus(); return; }
     if (!note.message) { say(hint, "need_msg", true); $("message").focus(); return; }
     const btn = $("submit"); btn.disabled = true; say(hint, "sealing");
@@ -1158,6 +1241,7 @@ h1 { font-family: var(--f-hand); font-weight: 400; font-size: clamp(2rem, 6vw, 3
   loadDraft();
   applyLang();
   { const n = ls.get("letter2027-name"); if (n) $("name-input").value = n; }
+  if (gateId) { $("welcome").hidden = true; $("gate").hidden = false; }
 })();
 </script>
 </body>
