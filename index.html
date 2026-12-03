@@ -428,7 +428,6 @@ h1 { font-family: var(--f-hand); font-weight: 400; font-size: clamp(2rem, 6vw, 3
     <div class="hello-bar"><span><span data-t="hi"></span> <b id="hello-name"></b> 👋</span><button type="button" class="linkish" id="change-name" data-t="change_name"></button></div>
     <h1 data-t="title"></h1>
     <p class="lede" data-t="lede"></p>
-    <div class="testbar" id="testbar" hidden><span><b data-t="test_title"></b> <span data-t="test_desc"></span></span><button type="button" id="test-toggle" aria-pressed="false" data-t="test_on"></button></div>
     <div class="arrival" id="arrival" hidden><span data-t="arrived"></span><button type="button" id="arrival-open" data-t="open_now"></button></div>
   </header>
 
@@ -921,7 +920,7 @@ h1 { font-family: var(--f-hand); font-weight: 400; font-size: clamp(2rem, 6vw, 3
 
   /* ---------- postbox ---------- */
   async function refreshTotal() {
-    if (!store.ownerKey) { store.isOwner = false; $("testbar").hidden = true; renderCount(); return false; }
+    if (!store.ownerKey) { store.isOwner = false; renderCount(); return false; }
     try {
       [store.total, store.people, store.posters] = await Promise.all([
         rpc("total_notes", { p_owner_key: store.ownerKey }),
@@ -931,7 +930,6 @@ h1 { font-family: var(--f-hand); font-weight: 400; font-size: clamp(2rem, 6vw, 3
       store.isOwner = true;
     }
     catch { store.isOwner = false; store.total = null; store.posters = null; }
-    $("testbar").hidden = !store.isOwner;
     renderCount(); renderLetters(); renderPosters();
     return store.isOwner;
   }
@@ -1165,11 +1163,6 @@ h1 { font-family: var(--f-hand); font-weight: 400; font-size: clamp(2rem, 6vw, 3
 
   function closeReader() { $("reader").hidden = true; $("opening").hidden = true; $("reader-sticky").hidden = false; readerLetter = null; reading = []; renderLetters(); lastFocus && lastFocus.focus && lastFocus.focus(); }
   $("reader-close").addEventListener("click", closeReader);
-  $("test-toggle").addEventListener("click", () => {
-    testMode = !testMode;
-    const b = $("test-toggle"); b.setAttribute("aria-pressed", String(testMode)); b.dataset.t = testMode ? "test_off" : "test_on"; b.textContent = t(b.dataset.t);
-    renderLetters();
-  });
   $("arrival-open").addEventListener("click", openAll);
   $("reader").addEventListener("click", (e) => { if (e.target === $("reader")) closeReader(); });
   document.addEventListener("keydown", (e) => {
